@@ -2884,6 +2884,7 @@ function appScreen(v) {
 function paintShot(scr, v) {
   const w = scr.clientWidth || 280, h = scr.clientHeight || 600, k = w / 390;
   scr.innerHTML = `<div class="kfit" style="width:390px;height:${(h / k).toFixed(0)}px;transform:scale(${k.toFixed(4)})">${appScreen(v)}</div>`;
+  paintTT();
   return k;
 }
 
@@ -3441,7 +3442,7 @@ document.addEventListener('click', (e) => {
   else go('home', 'try');
 });
 $('#dlMain').addEventListener('click', (e) => { e.stopPropagation(); const b = e.currentTarget; if (OS === 'android') apkClick('customer', b); else if (OS === 'ios') sheetIOS('customer', false); else sheetPC('customer'); });
-$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>แยกเป็นสองแอป: แอปข้าวอร่อยสำหรับสั่งอาหาร และแอปร้านค้าสำหรับพ่อค้าแม่ค้า</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li></ul>' }));
+$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>แยกเป็นสองแอป: แอปข้าวอร่อยสำหรับสั่งอาหาร และแอปร้านค้าสำหรับพ่อค้าแม่ค้า</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
 async function probe() {
   const hosted = /^https?:$/.test(location.protocol) && !INSIDE_CLAUDE;
   for (const k of ['customer', 'seller']) {
