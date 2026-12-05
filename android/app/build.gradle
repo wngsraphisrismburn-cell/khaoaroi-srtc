@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+// กุญแจเซ็นแอป (ไม่บังคับ): ตั้งตัวแปรเหล่านี้แล้วแอปที่สร้างทุกครั้งจะเซ็นด้วยกุญแจเดียวกัน อัปเดตทับของเดิมได้
+// ถ้าไม่ตั้ง จะเซ็นด้วยกุญแจทดสอบ (debug) ของเครื่องที่สร้าง
+def keystorePath = System.getenv('SRTC_KEYSTORE')
+
+android {
+    namespace 'th.ac.srtc.khaoaroi'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'th.ac.srtc.khaoaroi'
+        minSdk 26
+        targetSdk 35
+        versionCode 2
+        versionName '2.0.0'
+    }
+
+    flavorDimensions 'app'
+    productFlavors {
+        // แอปข้าวอร่อย สำหรับนักเรียน นักศึกษา ครู และบุคลากร
+        customer {
+            dimension 'app'
+        }
+        // แอปร้านค้า สำหรับพ่อค้าแม่ค้า ติดตั้งคู่กับแอปข้าวอร่อยในเครื่องเดียวกันได้
+        seller {
+            dimension 'app'
+            applicationIdSuffix '.seller'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('SRTC_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SRTC_KEY_ALIAS')
+                keyPassword System.getenv('SRTC_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}

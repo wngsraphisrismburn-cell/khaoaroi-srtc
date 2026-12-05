@@ -1,0 +1,4 @@
+// ข้าวอร่อย SRTC: โปรเจกต์ Android ชุดเดียว สร้างได้สองแอป (customer = แอปข้าวอร่อย, seller = แอปร้านค้า)
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}

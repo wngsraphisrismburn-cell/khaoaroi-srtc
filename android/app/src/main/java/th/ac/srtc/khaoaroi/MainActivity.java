@@ -1,0 +1,354 @@
+package th.ac.srtc.khaoaroi;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * หน้าจอเดียวของแอป: WebView ที่เปิดหน้าแอป (assets/www/index.html) ผ่านที่อยู่ https ภายในเครื่อง
+ * แอปข้าวอร่อยและแอปร้านค้าใช้ไฟล์นี้ร่วมกัน ต่างกันแค่ไฟล์ในโฟลเดอร์ src/customer และ src/seller
+ *
+ * สิ่งที่หน้าเว็บเรียกใช้ได้ผ่าน window.SRTCAndroid
+ *  - saveFile(name, base64, mime)  บันทึกใบสรุปออเดอร์ (.png) หรือไฟล์ปฏิทิน (.ics) ลงโฟลเดอร์ Download
+ *  - openUrl(url)                  เปิดลิงก์ภายนอก (เช่น หน้าสมัครบัญชีบนเว็บไซต์) ด้วยเบราว์เซอร์
+ *  - site()                        ที่อยู่เว็บไซต์ข้าวอร่อย (ตั้งใน res/values/strings.xml)
+ *  - theme("dark" | "light")       เปลี่ยนสีแถบสถานะและแถบนำทางให้ตรงกับธีมของแอป
+ */
+public class MainActivity extends Activity {
+
+    /** โดเมนที่ Android สงวนไว้สำหรับเปิดไฟล์ในแอปผ่าน https */
+    static final String ASSET_HOST = "appassets.androidplatform.net";
+    private static final int PICK_FILE = 7001;
+    private static final int LIGHT_BG = 0xFFFBFAFF;
+
+    private FrameLayout root;
+    private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
+    private boolean lightTheme = false;
+    private String appHost;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        String start = getString(R.string.start_url);
+        appHost = Uri.parse(start).getHost();
+
+        root = new FrameLayout(this);
+        web = new WebView(this);
+        root.addView(web, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
+        edgeToEdge();
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        s.setUserAgentString(s.getUserAgentString() + " KhaoAroiApp/2.0");
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        web.setVerticalScrollBarEnabled(false);
+        web.addJavascriptInterface(new Bridge(), "SRTCAndroid");
+        web.setWebViewClient(new Client());
+        web.setWebChromeClient(new Chrome());
+
+        if (state == null || web.restoreState(state) == null) {
+            web.loadUrl(start);
+        }
+    }
+
+    /* ---------- เต็มจอ: วาดใต้แถบสถานะ แล้วเว้นระยะเท่าความสูงของแถบเอง ---------- */
+    private void edgeToEdge() {
+        Window w = getWindow();
+        w.setStatusBarColor(Color.TRANSPARENT);
+        w.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) {
+            w.setNavigationBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = w.getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            w.setAttributes(lp);
+        }
+        if (Build.VERSION.SDK_INT >= 30) {
+            w.setDecorFitsSystemWindows(false);
+        } else {
+            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
+            }
+            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            return insets.consumeSystemWindowInsets();
+        });
+        applyBars();
+    }
+
+    /** สีพื้นหลังหลังแถบระบบ และสีไอคอนบนแถบ ให้ตรงกับธีมมืดหรือสว่างของแอป */
+    private void applyBars() {
+        int bg = lightTheme ? LIGHT_BG : getColor(R.color.app_bg);
+        root.setBackgroundColor(bg);
+        web.setBackgroundColor(bg);
+        Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = w.getInsetsController();
+            if (c != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(lightTheme ? mask : 0, mask);
+            }
+        } else {
+            View d = w.getDecorView();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int f = d.getSystemUiVisibility();
+            d.setSystemUiVisibility(lightTheme ? (f | light) : (f & ~light));
+        }
+    }
+
+    /* ---------- สะพานให้หน้าเว็บเรียกใช้ ---------- */
+    private class Bridge {
+        @JavascriptInterface
+        public boolean saveFile(String name, String base64, String mime) {
+            return MainActivity.this.saveFile(name, base64, mime);
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            runOnUiThread(() -> openExternal(Uri.parse(url)));
+        }
+
+        @JavascriptInterface
+        public String site() {
+            return getString(R.string.site_url);
+        }
+
+        @JavascriptInterface
+        public void theme(String t) {
+            runOnUiThread(() -> {
+                lightTheme = "light".equals(t);
+                applyBars();
+            });
+        }
+    }
+
+    private boolean saveFile(String name, String base64, String mime) {
+        try {
+            byte[] data = Base64.decode(base64, Base64.DEFAULT);
+            String safe = (name == null || name.trim().isEmpty() ? "khaoaroi-file" : name.trim())
+                    .replaceAll("[\\\\/:*?\"<>|]", "_");
+            String type = (mime == null || mime.isEmpty()) ? mimeOf(safe) : mime;
+            String where;
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, safe);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, type);
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/KhaoAroi");
+                ContentResolver cr = getContentResolver();
+                Uri uri = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) return false;
+                try (OutputStream out = cr.openOutputStream(uri)) {
+                    if (out == null) return false;
+                    out.write(data);
+                }
+                where = "Download/KhaoAroi";
+            } else {
+                File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                if (dir == null) dir = getFilesDir();
+                if (!dir.exists() && !dir.mkdirs()) return false;
+                File f = new File(dir, safe);
+                try (FileOutputStream out = new FileOutputStream(f)) {
+                    out.write(data);
+                }
+                where = dir.getAbsolutePath();
+            }
+            final String msg = "บันทึก " + safe + " แล้ว (" + where + ")";
+            runOnUiThread(() -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void openExternal(Uri uri) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, uri);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, "ไม่พบแอปที่เปิดลิงก์นี้ได้", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /* ---------- เปิดไฟล์ในแอปผ่าน https://appassets.androidplatform.net/ ---------- */
+    private WebResourceResponse asset(Uri uri) {
+        String path = uri.getPath();
+        if (path == null || path.isEmpty() || "/".equals(path)) path = "/www/index.html";
+        if (path.endsWith("/")) path = path + "index.html";
+        String file = path.substring(1);
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Cache-Control", "no-cache");
+        try {
+            InputStream in = getAssets().open(file);
+            return new WebResourceResponse(mimeOf(file), "utf-8", 200, "OK", headers, in);
+        } catch (IOException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers,
+                    new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    private static String mimeOf(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        if (n.endsWith(".html") || n.endsWith(".htm")) return "text/html";
+        if (n.endsWith(".js")) return "text/javascript";
+        if (n.endsWith(".css")) return "text/css";
+        if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".webmanifest")) return "application/manifest+json";
+        if (n.endsWith(".svg")) return "image/svg+xml";
+        if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".woff2")) return "font/woff2";
+        if (n.endsWith(".ics")) return "text/calendar";
+        if (n.endsWith(".csv")) return "text/csv";
+        if (n.endsWith(".pdf")) return "application/pdf";
+        return "application/octet-stream";
+    }
+
+    private class Client extends WebViewClient {
+        @Override
+        public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            Uri u = request.getUrl();
+            if (ASSET_HOST.equals(u.getHost())) return asset(u);
+            return null;
+        }
+
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            Uri u = request.getUrl();
+            String host = u.getHost();
+            if (host != null && (host.equals(ASSET_HOST) || host.equals(appHost))) return false;
+            openExternal(u);
+            return true;
+        }
+    }
+
+    /* ---------- เลือกรูปสลิปจากเครื่อง ---------- */
+    private class Chrome extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (fileCallback != null) fileCallback.onReceiveValue(null);
+            fileCallback = callback;
+            Intent pick = null;
+            try {
+                pick = params.createIntent();
+            } catch (Exception ignored) {
+                // ใช้ตัวเลือกไฟล์ทั่วไปแทน
+            }
+            if (pick == null) {
+                pick = new Intent(Intent.ACTION_GET_CONTENT);
+                pick.setType("image/*");
+                pick.addCategory(Intent.CATEGORY_OPENABLE);
+            }
+            try {
+                startActivityForResult(Intent.createChooser(pick, "เลือกรูปสลิป"), PICK_FILE);
+                return true;
+            } catch (ActivityNotFoundException e) {
+                fileCallback = null;
+                return false;
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == PICK_FILE) {
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            }
+            fileCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) {
+            web.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        if (web != null) web.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (web != null) web.saveState(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) {
+            root.removeView(web);
+            web.destroy();
+            web = null;
+        }
+        super.onDestroy();
+    }
+}

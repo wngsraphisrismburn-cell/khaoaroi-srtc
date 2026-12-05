@@ -1,0 +1,13 @@
+# ให้เซิร์ฟเวอร์ Apache (XAMPP) ส่งไฟล์แอปด้วยชนิดที่ถูกต้อง
+AddType application/vnd.android.package-archive .apk
+AddType application/manifest+json .webmanifest
+
+<IfModule mod_headers.c>
+  # ตัวช่วยออฟไลน์ของแอปต้องโหลดใหม่ทุกครั้ง แอปจึงได้เวอร์ชันล่าสุด
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.apk$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+</IfModule>

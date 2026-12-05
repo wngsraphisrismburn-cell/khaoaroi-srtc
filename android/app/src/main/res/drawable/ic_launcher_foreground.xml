@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ชามข้าวมีไอร้อน: รูปเดียวกับโลโก้บนเว็บไซต์ วางในพื้นที่ปลอดภัยของไอคอนแบบปรับรูปทรงได้ -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="2.6"
+        android:scaleY="2.6"
+        android:translateX="12.4"
+        android:translateY="13.44">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M7,15.5 L25,15.5 A9,9 0 0,1 7,15.5 Z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M12,8.5 C13,9.9 11,11.1 12,12.5 M16,7.5 C17,8.9 15,10.1 16,11.5 M20,8.5 C21,9.9 19,11.1 20,12.5"
+            android:strokeColor="@color/steam"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.6" />
+    </group>
+</vector>

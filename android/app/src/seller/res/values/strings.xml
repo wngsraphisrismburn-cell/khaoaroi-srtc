@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ข้าวอร่อย ร้านค้า</string>
+    <!--
+      หน้าแรกของแอปร้านค้า
+      ค่าเริ่มต้น: เปิดหน้าแอปที่ฝังมากับไฟล์ .apk (assets/www/index.html) ใช้ได้แม้ไม่มีอินเทอร์เน็ต
+      ถ้าวิทยาลัยมีเว็บไซต์จริงแล้ว ให้เปลี่ยนเป็นที่อยู่ของหน้าแอปร้านค้า เช่น https://food.srtc.ac.th/seller/
+    -->
+    <string name="start_url" translatable="false">https://appassets.androidplatform.net/www/index.html</string>
+    <!-- เว็บไซต์ข้าวอร่อย ใช้กับลิงก์ที่พาไปเว็บไซต์ -->
+    <string name="site_url" translatable="false">https://claude.ai/artifact/2oZ3dNcJ4AXxp1yoHyBabP</string>
+</resources>
