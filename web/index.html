@@ -1073,7 +1073,7 @@ html.aov-on,html.aov-on body{overflow:hidden}
 .kx .k-home .k-tt small{font-size:12px}.kx .k-home .k-tt b{font-size:16px}
 .kx .k-ib{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);color:var(--ink);transition:background-color .2s}
 .kx .k-ib:active{background:var(--soft3)}
-.kx .k-acts{display:flex;align-items:center;gap:6px;flex:none}.kx .k-acts .k-ib{width:36px;height:36px}.kx .k-ib.tt .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.kx .k-ib.tt span{display:grid;place-items:center}
+.kx .k-acts{display:flex;align-items:center;gap:4px;flex:none}.kx .k-acts .k-ib{width:33px;height:33px}.kx .k-acts .k-i{width:17px;height:17px}.kx .k-ib.spin .k-i{animation:kRf .6s linear infinite}@keyframes kRf{to{transform:rotate(360deg)}}.kx .k-ib.tt .ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.kx .k-ib.tt span{display:grid;place-items:center}
 .kx .k-ib.sm{width:34px;height:34px}.kx .k-ib.sm .k-i{width:16px;height:16px}
 .kx .k-dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font:600 10.5px/18px var(--sans);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .kx .k-av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#8b5cf6,#5b21b6);color:#fff;font-weight:600}
@@ -2515,6 +2515,7 @@ const LU = {
   package: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
   megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  rf: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
   out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
   more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   back: '<path d="m15 18-6-6 6-6"/>', next: '<path d="m9 18 6-6-6-6"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -2621,7 +2622,7 @@ const CV = {
     done.forEach((o) => { if (!seenShop.has(o.shop) && again.length < 4) { seenShop.add(o.shop); again.push(o); } });
     const tile = (k, ic, sub) => `<a class="k-tile ${k}" href="#cat-${k}"><span class="k-ti">${lu(ic)}</span><b>${CATS[k][0]}</b><small>${sub}</small></a>`;
     const openOf = (k) => catShops(k).filter((s) => s.st === 'OPEN').length;
-    return `<header class="k-top k-home"><span class="k-av">${esc(initials(u ? u.name : 'น'))}</span><div class="k-tt"><small>${new Date(now).getHours() < 11 ? 'อรุณสวัสดิ์' : 'สวัสดี'}</small><b>${esc(first)}</b></div><span class="k-acts"><a class="k-ib" href="#feed" aria-label="อัปเดตจากร้าน ${unread} รายการใหม่">${lu('bell')}${unread ? `<i class="k-dot">${unread > 9 ? '9+' : unread}</i>` : ''}</a><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>
+    return `<header class="k-top k-home"><span class="k-av">${esc(initials(u ? u.name : 'น'))}</span><div class="k-tt"><small>${new Date(now).getHours() < 11 ? 'อรุณสวัสดิ์' : 'สวัสดี'}</small><b>${esc(first)}</b></div><span class="k-acts"><a class="k-ib" href="#feed" aria-label="อัปเดตจากร้าน ${unread} รายการใหม่">${lu('bell')}${unread ? `<i class="k-dot">${unread > 9 ? '9+' : unread}</i>` : ''}</a><button type="button" class="k-ib" data-rf aria-label="รีเฟรชแอป">${lu('rf')}</button><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>
     <div class="k-page"><section class="k-hero"><h1>${esc(h1)}</h1><p>${esc(hp)}</p></section>
     <a class="k-search" href="#search">${lu('search')}<span>ค้นหาร้าน เมนู หรือของใช้</span></a>
     <div class="k-tiles">${tile('canteen', 'utensils', `เปิด ${openOf('canteen')} จาก ${catShops('canteen').length} ร้าน`)}${tile('coop', 'basket', `เปิด ${openOf('coop')} ร้าน · ของใช้`)}${tile('student', 'sparkles', `${catShops('student').length} ร้านจากแผนกต่าง ๆ`)}</div>
@@ -2724,7 +2725,7 @@ const CV = {
   },
   orders(c, tab = 'active') {
     const all = (c.orders || []).slice().sort((a, b) => b.created - a.created), act = all.filter(isActive), hist = all.filter((o) => !isActive(o)), list = tab === 'active' ? act : hist, now = c.now;
-    return `<header class="k-top"><div class="k-tt"><b>ออเดอร์ของฉัน</b><small>${act.length} กำลังดำเนินการ · ${hist.length} ประวัติ</small></div><span class="k-acts"><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>
+    return `<header class="k-top"><div class="k-tt"><b>ออเดอร์ของฉัน</b><small>${act.length} กำลังดำเนินการ · ${hist.length} ประวัติ</small></div><span class="k-acts"><button type="button" class="k-ib" data-rf aria-label="รีเฟรชแอป">${lu('rf')}</button><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>
     <div class="k-page"><div class="k-seg" role="tablist"><button type="button" role="tab" data-tab="active" aria-selected="${tab === 'active'}">กำลังดำเนินการ<i>${act.length}</i></button><button type="button" role="tab" data-tab="done" aria-selected="${tab !== 'active'}">ประวัติ</button></div>
     <div class="k-list">${list.length ? list.map((o) => { const s = shopOf(o.shop); return `<a class="k-oc" href="#order-${o.no}">${kArt(s.t, 'xs')}<span class="k-sr"><b>${esc(s.name)}</b><span class="k-meta">${esc(itemsTxt(o))}</span><span class="k-meta">${when(o.created)} · ${o.total} บาท</span></span><span class="k-or">${kOst(o)}${PAYABLE.includes(o.pay) ? `<small data-cd="${o.no}">${mmss(o.due - now)}</small>` : o.pick === 'READY_FOR_PICKUP' ? `<small class="k-mono">${o.code}</small>` : ''}</span></a>`; }).join('') : tab === 'active' ? kEmpty('cup', 'ไม่มีออเดอร์ที่กำลังดำเนินการ', 'สั่งไว้ก่อนพัก แล้วมารับด้วยรหัส 4 หลัก', '<a class="k-btn" href="#home">เลือกร้าน</a>') : kEmpty('sweet', 'ยังไม่มีประวัติ', 'ออเดอร์ที่รับแล้ว หมดเวลา หรือยกเลิก จะอยู่ที่นี่')}</div></div>`;
   },
@@ -2736,7 +2737,7 @@ const CV = {
   account(c) {
     const u = c.u || { name: 'นักศึกษา ทดลองระบบ', email: 'student.demo@srtc.ac.th', role: 'student' }, mine = c.orders || [], done = mine.filter((o) => o.pick === 'PICKED_UP');
     const dark = root.getAttribute('data-theme') !== 'light';
-    return `<header class="k-top"><div class="k-tt"><b>บัญชี</b></div><span class="k-acts"><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>
+    return `<header class="k-top"><div class="k-tt"><b>บัญชี</b></div><span class="k-acts"><button type="button" class="k-ib" data-rf aria-label="รีเฟรชแอป">${lu('rf')}</button><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>
     <div class="k-page"><section class="k-prof"><span class="k-av lg">${esc(initials(u.name))}</span><span><b>${esc(u.name)}</b><small>${esc(u.email)}</small><i class="k-role">${ROLES[u.role]}</i></span></section>
     <div class="k-kpi"><span><b>${done.length}</b><small>ออเดอร์ที่รับแล้ว</small></span><span><b>${done.reduce((a, o) => a + o.total, 0)}</b><small>บาท ที่สั่งผ่านแอป</small></span></div>
     <section class="k-group"><h3>การตั้งค่า</h3>
@@ -2754,7 +2755,7 @@ const CV = {
 };
 
 /* ---------- C. หน้าจอแอปร้านค้า (พ่อค้าแม่ค้า) ---------- */
-const kSTop = (s, unread) => `<header class="k-top k-shoptop">${kArt(s.t, 'xs')}<div class="k-tt"><b>${esc(s.name)}</b><small>${kSt(s)}</small></div><span class="k-acts"><a class="k-ib" href="#orders" aria-label="ออเดอร์ที่รอ ${unread} รายการ">${lu('bell')}${unread ? `<i class="k-dot">${unread}</i>` : ''}</a><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>`;
+const kSTop = (s, unread) => `<header class="k-top k-shoptop">${kArt(s.t, 'xs')}<div class="k-tt"><b>${esc(s.name)}</b><small>${kSt(s)}</small></div><span class="k-acts"><a class="k-ib" href="#orders" aria-label="ออเดอร์ที่รอ ${unread} รายการ">${lu('bell')}${unread ? `<i class="k-dot">${unread}</i>` : ''}</a><button type="button" class="k-ib" data-rf aria-label="รีเฟรชแอป">${lu('rf')}</button><button type="button" class="k-ib tt" aria-label="สลับธีม"></button><button type="button" class="k-ib" data-mm="out" aria-label="ออกจากระบบ">${lu('out')}</button><button type="button" class="k-ib" data-mm aria-label="เมนูเพิ่มเติม">${lu('more')}</button></span></header>`;
 const sWait = (s) => DB.orders.filter((o) => o.shop === s.id && (o.pay === 'AWAITING_VERIFICATION' || (o.pay === 'PAID_CONFIRMED' && o.pick === 'NOT_READY'))).length;
 function soCard(o, now) {
   const u = userOf(o.uid) || { name: o.uid };
