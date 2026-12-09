@@ -2,4 +2,6 @@
 <resources>
     <!-- พื้นหลังธีมมืดของแอป (ตรงกับเว็บไซต์) -->
     <color name="app_bg">#140D19</color>
+    <!-- พื้นหลังธีมสว่าง -->
+    <color name="app_bg_light">#FBFAFF</color>
 </resources>

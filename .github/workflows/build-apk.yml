@@ -40,13 +40,14 @@ jobs:
           SRTC_KEYSTORE_PASSWORD: ${{ secrets.SRTC_KEYSTORE_PASSWORD }}
           SRTC_KEY_ALIAS: ${{ secrets.SRTC_KEY_ALIAS }}
           SRTC_KEY_PASSWORD: ${{ secrets.SRTC_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleCustomerRelease assembleSellerRelease
+        run: gradle --no-daemon assembleCustomerRelease assembleSellerRelease assembleFoodRelease
 
       - name: Collect APK files
         run: |
           mkdir -p out web/downloads
           cp android/app/build/outputs/apk/customer/release/app-customer-release.apk out/khaoaroi-srtc.apk
           cp android/app/build/outputs/apk/seller/release/app-seller-release.apk out/khaoaroi-seller.apk
+          cp android/app/build/outputs/apk/food/release/app-food-release.apk out/khaoaroi-food.apk
           cp out/*.apk web/downloads/
           ls -l out
 

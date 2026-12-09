@@ -29,6 +29,11 @@ android {
             dimension 'app'
             applicationIdSuffix '.seller'
         }
+        // แอปข้าวอร่อย Food (Angular) สำหรับทดลองระบบ ใช้ข้อมูลจำลองในเครื่อง ติดตั้งคู่กับสองแอปข้างบนได้
+        food {
+            dimension 'app'
+            applicationIdSuffix '.food'
+        }
     }
 
     signingConfigs {

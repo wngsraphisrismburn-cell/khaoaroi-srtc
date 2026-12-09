@@ -1,0 +1,11 @@
+{
+  "name": "ข้าวอร่อย SRTC",
+  "short_name": "ข้าวอร่อย",
+  "description": "สั่งจองอาหารล่วงหน้า โรงอาหารวิทยาลัยเทคนิคสุราษฎร์ธานี",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4fe",
+  "theme_color": "#6d28d9",
+  "lang": "th",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

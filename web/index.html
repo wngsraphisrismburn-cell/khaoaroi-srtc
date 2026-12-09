@@ -969,6 +969,7 @@ html[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation:vtIn .7
 
 /* การ์ดแอป */
 .apps2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:64px}
+.apps2 .acard.food{grid-column:1/-1}
 .acard{--ac:var(--v2);--acbg:var(--vbg);position:relative;display:flex;flex-direction:column;gap:20px;padding:28px;border:1px solid var(--line);border-radius:26px;background:var(--bg3);overflow:hidden;transition:transform .35s var(--ease),border-color .25s;isolation:isolate}
 .acard::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 55% at 100% 0%,var(--acbg),transparent 70%);pointer-events:none}
 .acard:hover{border-color:var(--line2)}
@@ -1695,6 +1696,12 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
         <div class="ac-btns"><button type="button" class="ab wh" data-apk="seller" data-ab="dl"><span class="t2">Android<small>khaoaroi-seller.apk</small></span></button><button type="button" class="ab ol" data-ios="seller" data-ab="share">iPhone และ iPad</button><button type="button" class="ab ol" data-pc="seller" data-ab="globe">คอมพิวเตอร์</button></div>
         <div class="ac-foot"><small data-apkmeta="seller">เวอร์ชัน 2.1.0</small><button type="button" class="ac-try" data-open="seller">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
       </article>
+      <article class="acard food rv" id="app-f" aria-labelledby="ac-f">
+        <div class="ac-top"><span class="ac-ic" data-mark></span><div><h3 id="ac-f">ข้าวอร่อย Food</h3><p>แอปสำหรับทดลองระบบ มีข้อมูลร้าน เมนู และออเดอร์ตัวอย่างในเครื่อง ไม่ต้องต่ออินเทอร์เน็ตหรือเซิร์ฟเวอร์</p></div><span class="ac-tag">ทดลองระบบ</span></div>
+        <ul class="ac-f"><li>เข้าได้สามบทบาทจากหน้าเข้าสู่ระบบ: นักศึกษา แม่ค้า และแอดมิน</li><li>ลองสั่งอาหาร จ่ายเงินภายใน 5 นาที และตรวจสลิปฝั่งร้าน</li><li>ข้อมูลที่ลองทำเก็บในเครื่องนี้เท่านั้น ลบแอปแล้วข้อมูลหายด้วย</li></ul>
+        <div class="ac-btns"><button type="button" class="ab wh" data-apk="food" data-ab="dl"><span class="t2">Android<small>khaoaroi-food.apk</small></span></button></div>
+        <div class="ac-foot"><small data-apkmeta="food">เวอร์ชัน 2.1.0</small></div>
+      </article>
     </div>
     <div class="qrbox rv" id="qrbox" hidden><div class="q" id="qrImg"></div><div><b>สแกนเพื่อเปิดบนมือถือ</b><p>เปิดหน้านี้บนโทรศัพท์ แล้วเลือกดาวน์โหลดหรือติดตั้งได้ทันที</p><span class="mono" id="qrUrl"></span></div></div>
     <div class="stats rv" id="stats">
@@ -1828,7 +1835,7 @@ const APP_KIND = 'web';
 const SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 /* ---------- 0. ตัวช่วย ---------- */
-const CONFIG = { app: 'app/', seller: 'seller/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', version: '2.1.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
+const CONFIG = { app: 'app/', seller: 'seller/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.1.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
 const KIND = typeof APP_KIND === 'string' ? APP_KIND : 'web';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3472,8 +3479,9 @@ renderTopics();
 const APPS = {
   customer: { name: 'ข้าวอร่อย SRTC', short: 'แอปข้าวอร่อย', apk: CONFIG.apk, file: 'khaoaroi-srtc.apk', path: CONFIG.app, save: 'khaoaroi-srtc.html' },
   seller: { name: 'ข้าวอร่อย ร้านค้า', short: 'แอปร้านค้า', apk: CONFIG.apkSeller, file: 'khaoaroi-seller.apk', path: CONFIG.seller, save: 'khaoaroi-seller.html' },
+  food: { name: 'ข้าวอร่อย Food', short: 'แอปทดลองระบบ', apk: CONFIG.apkFood, file: 'khaoaroi-food.apk', path: CONFIG.app, save: 'khaoaroi-srtc.html' },
 };
-const live = { customer: null, seller: null };
+const live = { customer: null, seller: null, food: null };
 const sheet = $('#sheet');
 let sheetFrom = null;
 function openSheet(o) {
@@ -3496,7 +3504,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) cl
 const IOS_STEPS = (k) => [`เปิดหน้า${APPS[k].short}บนเว็บไซต์ของวิทยาลัยด้วย Safari`, 'แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก เพิ่มไปยังหน้าจอโฮม แล้วแตะ เพิ่ม', k === 'seller' ? 'เปิดจากไอคอน แล้วเข้าสู่ระบบด้วยบัญชีร้าน' : 'เปิดจากไอคอน แล้วเข้าสู่ระบบด้วยบัญชีที่สมัครบนเว็บไซต์นี้'];
 const sheetIOS = (k, fromApk) => openSheet({ t: `ติดตั้ง${APPS[k].short}บน iPhone และ iPad`, p: (fromApk ? 'iPhone ติดตั้งไฟล์ .apk ไม่ได้ ' : '') + 'iPhone และ iPad ติดตั้งแอปจากเว็บไซต์ได้ แอปเปิดเต็มจอและมีไอคอนบนหน้าจอโฮมเหมือนแอปทั่วไป', steps: IOS_STEPS(k), acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }] });
 const sheetPC = (k) => openSheet({ t: `${APPS[k].short}บนคอมพิวเตอร์`, p: 'เปิดหน้าแอปบนเว็บไซต์ของวิทยาลัยด้วย Chrome หรือ Edge แล้วกดไอคอน ติดตั้ง ที่ปลายช่องที่อยู่ แอปจะเปิดเป็นหน้าต่างของตัวเอง', steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }, { l: 'ดาวน์โหลดแอปไฟล์เดียว (.html)', fn: (b) => downloadOfflineApp(k, b), keep: true }] });
-const sheetInstall = (k) => openSheet({ t: `กำลังดาวน์โหลด ${APPS[k].file}`, p: 'เมื่อดาวน์โหลดเสร็จ ทำตามนี้เพื่อติดตั้ง', steps: ['เปิดไฟล์จากแถบแจ้งเตือน หรือแอปไฟล์ของเครื่อง', 'ถ้าเครื่องถาม ให้อนุญาต ติดตั้งแอปที่ไม่รู้จัก สำหรับเบราว์เซอร์ที่ใช้ดาวน์โหลด', 'กด ติดตั้ง แล้วเปิดแอป', k === 'seller' ? 'เข้าสู่ระบบด้วยบัญชีร้านที่ผู้ดูแลระบบสร้างให้' : 'เข้าสู่ระบบด้วยบัญชีที่สมัครบนเว็บไซต์นี้'] });
+const sheetInstall = (k) => openSheet({ t: `กำลังดาวน์โหลด ${APPS[k].file}`, p: 'เมื่อดาวน์โหลดเสร็จ ทำตามนี้เพื่อติดตั้ง', steps: ['เปิดไฟล์จากแถบแจ้งเตือน หรือแอปไฟล์ของเครื่อง', 'ถ้าเครื่องถาม ให้อนุญาต ติดตั้งแอปที่ไม่รู้จัก สำหรับเบราว์เซอร์ที่ใช้ดาวน์โหลด', 'กด ติดตั้ง แล้วเปิดแอป', k === 'food' ? 'ที่หน้าเข้าสู่ระบบ แตะ นักศึกษา แม่ค้า หรือแอดมิน เพื่อเข้าทดลองในบทบาทนั้น' : k === 'seller' ? 'เข้าสู่ระบบด้วยบัญชีร้านที่ผู้ดูแลระบบสร้างให้' : 'เข้าสู่ระบบด้วยบัญชีที่สมัครบนเว็บไซต์นี้'] });
 const sheetNoApk = (k) => openSheet({ t: `ยังไม่มีไฟล์ ${APPS[k].file} บนลิงก์นี้`, p: `ไฟล์ .apk จะอยู่ที่ downloads/${APPS[k].file} บนเว็บไซต์ของวิทยาลัย หลังผู้ดูแลระบบสร้างไฟล์และอัปโหลด ระหว่างนี้ลอง${APPS[k].short}ตัวเดียวกันในเบราว์เซอร์ได้เลย`, steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }, { l: 'ดาวน์โหลดแอปไฟล์เดียว (.html)', fn: (b) => downloadOfflineApp(k, b), keep: true }] });
 const logDl = (what) => { const u = me(); log(u ? u.id : 'system', 'download', 'ดาวน์โหลด' + what, OS); saveDB(); };
 function downloadApk(k) { const a = document.createElement('a'); a.href = APPS[k].apk; a.download = APPS[k].file; if (/^https?:/.test(APPS[k].apk)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); logDl(`ไฟล์ .apk ${APPS[k].short}`); setTimeout(() => sheetInstall(k), 600); }
@@ -3511,6 +3519,7 @@ async function downloadOfflineApp(k, btn) {
   else if (res === 'declined') toast('ยกเลิกการบันทึกไฟล์แล้ว', 'info');
 }
 function apkClick(k, btn) {
+  if (OS === 'ios' && k === 'food') { openSheet({ t: 'แอปทดลองระบบมีเฉพาะ Android', p: 'iPhone และ iPad ติดตั้งไฟล์ .apk ไม่ได้ ใช้โทรศัพท์ Android เพื่อทดลองแอป Food หรือลองแอปข้าวอร่อยในเบราว์เซอร์แทน', steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview('customer') }] }); return; }
   if (OS === 'ios') { sheetIOS(k, true); return; }
   if (live[k]) { downloadApk(k); return; }
   if (btn && btn.classList.contains('ab')) { abBusy(btn, true, 'กำลังตรวจไฟล์…'); setTimeout(() => { abBusy(btn, false); sheetNoApk(k); }, 600); } else sheetNoApk(k);
@@ -3530,7 +3539,7 @@ $('#dlMain').addEventListener('click', (e) => { e.stopPropagation(); const b = e
 $('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>แยกเป็นสองแอป: แอปข้าวอร่อยสำหรับสั่งอาหาร และแอปร้านค้าสำหรับพ่อค้าแม่ค้า</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
 async function probe() {
   const hosted = /^https?:$/.test(location.protocol) && !INSIDE_CLAUDE;
-  for (const k of ['customer', 'seller']) {
+  for (const k of ['customer', 'seller', 'food']) {
     if (/^https:\/\/github\.com\//.test(APPS[k].apk)) live[k] = { size: 0, date: '' };
     else if (hosted) try {
       const r = await fetch(APPS[k].apk, { method: 'HEAD', cache: 'no-store' });

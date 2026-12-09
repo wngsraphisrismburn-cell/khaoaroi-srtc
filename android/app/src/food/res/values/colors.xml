@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#5F2F8A</color>
+    <color name="ic_launcher_background">#5F2F8A</color>
+    <color name="steam">#E2CFE8</color>
+    <color name="app_bg">#F5F3F7</color>
+    <color name="app_bg_light">#F5F3F7</color>
+</resources>

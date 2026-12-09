@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- true = เปิดแอปด้วยแถบสถานะแบบสว่าง (ไอคอนสีเข้ม) -->
+    <bool name="start_light">false</bool>
+</resources>

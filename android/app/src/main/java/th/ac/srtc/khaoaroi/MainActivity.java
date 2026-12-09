@@ -54,7 +54,6 @@ public class MainActivity extends Activity {
     /** โดเมนที่ Android สงวนไว้สำหรับเปิดไฟล์ในแอปผ่าน https */
     static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final int PICK_FILE = 7001;
-    private static final int LIGHT_BG = 0xFFFBFAFF;
 
     private FrameLayout root;
     private WebView web;
@@ -68,6 +67,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         String start = getString(R.string.start_url);
         appHost = Uri.parse(start).getHost();
+        lightTheme = getResources().getBoolean(R.bool.start_light);
 
         root = new FrameLayout(this);
         web = new WebView(this);
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
 
     /** สีพื้นหลังหลังแถบระบบ และสีไอคอนบนแถบ ให้ตรงกับธีมมืดหรือสว่างของแอป */
     private void applyBars() {
-        int bg = lightTheme ? LIGHT_BG : getColor(R.color.app_bg);
+        int bg = getColor(lightTheme ? R.color.app_bg_light : R.color.app_bg);
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
         Window w = getWindow();
@@ -236,6 +236,16 @@ public class MainActivity extends Activity {
             InputStream in = getAssets().open(file);
             return new WebResourceResponse(mimeOf(file), "utf-8", 200, "OK", headers, in);
         } catch (IOException e) {
+            // หน้าในแอปแบบ Angular (เช่น /www/shops) ไม่มีไฟล์จริง ให้เปิด index.html แล้วแอปจะไปหน้านั้นเอง
+            String last = file.substring(file.lastIndexOf('/') + 1);
+            if (file.startsWith("www/") && !last.contains(".")) {
+                try {
+                    return new WebResourceResponse("text/html", "utf-8", 200, "OK", headers,
+                            getAssets().open("www/index.html"));
+                } catch (IOException ignored) {
+                    // ตกไปตอบ 404 ด้านล่าง
+                }
+            }
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers,
                     new ByteArrayInputStream(new byte[0]));
         }
