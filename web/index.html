@@ -969,7 +969,7 @@ html[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation:vtIn .7
 
 /* การ์ดแอป */
 .apps2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:64px}
-.apps2 .acard.food{grid-column:1/-1}
+.apps2.one{grid-template-columns:minmax(0,1fr);max-width:680px;margin-inline:auto}
 .acard{--ac:var(--v2);--acbg:var(--vbg);position:relative;display:flex;flex-direction:column;gap:20px;padding:28px;border:1px solid var(--line);border-radius:26px;background:var(--bg3);overflow:hidden;transition:transform .35s var(--ease),border-color .25s;isolation:isolate}
 .acard::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 55% at 100% 0%,var(--acbg),transparent 70%);pointer-events:none}
 .acard:hover{border-color:var(--line2)}
@@ -1036,7 +1036,7 @@ html.aov-on,html.aov-on body{overflow:hidden}
 @media(max-width:600px){
   .acard{padding:22px 20px;border-radius:22px}
   .ac-tag{display:none}
-  .ac-btns .ab{flex:1 1 calc(50% - 5px);justify-content:center}
+  .ac-btns .ab{flex:1 1 calc(50% - 5px);justify-content:center;padding-inline:12px;white-space:nowrap}
   .ac-btns .ab:first-child{flex-basis:100%}
   .aov{padding:10px 10px 8px;gap:8px}
   .aov-bar{justify-content:flex-start}
@@ -1049,6 +1049,18 @@ html.aov-on,html.aov-on body{overflow:hidden}
 }
 @media(max-height:700px) and (min-width:601px){.aov-note{display:none}}
 @media(prefers-reduced-motion:reduce){.aov{animation:none}}
+/* หน้าจอแอปข้าวอร่อยจริงในโทรศัพท์บนเว็บไซต์ */
+.fd{position:relative;height:100%;overflow:hidden;background:#f6f3f9;color:#1d1527;pointer-events:none;user-select:none}
+.fd-sb{display:flex;justify-content:space-between;align-items:center;height:46px;padding:4px 30px 0 34px;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em}
+.fd-sb span{display:flex;align-items:center;gap:5px}.fd-sb svg{width:auto;height:11.5px;fill:currentColor}
+.fd.dk{background:#2a1545;color:#fff}
+.fd img{display:block;width:390px;height:auto}
+.fd-m{position:absolute;width:1px;height:1px}
+.fd-spl{height:calc(100% - 46px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:46px}
+.fd-spl .lgm svg{width:84px;height:84px}.fd-spl b{font:500 21px var(--disp);color:#3b1d5c}
+.fd-dots{display:flex;gap:6px}.fd-dots i{width:7px;height:7px;border-radius:50%;background:#7b3fa6;opacity:.35}.fd-dots i:nth-child(2){opacity:.6}.fd-dots i:nth-child(3){opacity:.9}
+.aov-seg button[data-ar=""]{font-size:13px}
+@media(max-width:600px){.aov-bar{padding-right:52px}.aov-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.aov-seg button{padding:0 10px;font-size:13px;white-space:nowrap}}
 
 /* ===================================================================
    แอปข้าวอร่อย SRTC และแอปร้านค้า (ทุกกฎอยู่ใต้ .kx จึงไม่ชนกับหน้าเว็บ)
@@ -1628,7 +1640,7 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
       <div class="cta-b" id="ctaB">
         <p>สั่งอาหารจากร้านในโรงอาหารได้ก่อนถึงเวลาพัก โอนผ่านพร้อมเพย์ แล้วมารับด้วยรหัส 4 หลัก ไม่ต้องยืนต่อคิว</p>
         <div class="row"><a class="ab grad" href="#download" data-ab="dl">ดาวน์โหลดแอป</a><a class="ab ol" href="#try" data-ab="|arr">ดูวิธีใช้งาน</a></div>
-        <small>แอปข้าวอร่อยและแอปร้านค้า · Android ติดตั้งไฟล์ .apk · iPhone และคอมพิวเตอร์ติดตั้งจากเบราว์เซอร์</small>
+        <small>แอปเดียว ใช้ได้ทั้งนักศึกษา แม่ค้า และผู้ดูแลระบบ · Android ติดตั้งไฟล์ .apk · iPhone และคอมพิวเตอร์เปิดในเบราว์เซอร์</small>
       </div>
       <div class="hint" id="hint"><i></i>เลื่อนลงเพื่อดูการทำงาน</div>
     </div>
@@ -1657,7 +1669,7 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
           <span class="kick"><b></b>โรงอาหาร วิทยาลัยเทคนิคสุราษฎร์ธานี</span>
           <h2>สั่งข้าวล่วงหน้า<br><em>ถึงร้านก็รับได้เลย</em></h2>
           <p class="ld">เลือกร้าน เลือกเมนู โอนผ่านพร้อมเพย์ แล้วรอรับด้วยรหัส 4 หลัก ไม่ต้องยืนต่อคิวช่วงพักเที่ยง ใช้ได้ทั้งแอป Android, iPhone และเว็บไซต์</p>
-          <div class="cta"><button type="button" class="ab w2" data-apk="customer" data-ab="phone"><span class="t2">ดาวน์โหลดสำหรับ Android<small>แอปข้าวอร่อย ไฟล์ .apk</small></span></button><button type="button" class="ab g2" data-ios="customer" data-ab="share"><span class="t2">ติดตั้งบน iPhone<small>เพิ่มลงหน้าจอโฮม</small></span></button><button type="button" class="ab y" data-apk="seller" data-ab="store"><span class="t2">แอปสำหรับร้านค้า<small>พ่อค้าแม่ค้า ไฟล์ .apk</small></span></button></div>
+          <div class="cta"><button type="button" class="ab w2" data-apk="customer" data-ab="phone"><span class="t2">ดาวน์โหลดสำหรับ Android<small>แอปข้าวอร่อย ไฟล์ .apk</small></span></button><button type="button" class="ab g2" data-ios="customer" data-ab="share"><span class="t2">ติดตั้งบน iPhone<small>เพิ่มลงหน้าจอโฮม</small></span></button><button type="button" class="ab y" data-open="customer" data-ab="phone"><span class="t2">ลองแอปในเบราว์เซอร์<small>แอปตัวเดียวกับไฟล์ .apk</small></span></button></div>
           <div class="meta"><span>สมัครบนเว็บไซต์ ใช้ได้ทุกแอป</span><span>โอนภายใน 5 นาที</span><span>ฟรี ไม่มีโฆษณา</span></div>
         </div>
         <div class="stg" aria-hidden="true">
@@ -1678,34 +1690,22 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
     <div class="dlh rv">
       <div class="ann"><span>เวอร์ชัน <b data-ver>2.1.0</b> · หน้าตาใหม่ทั้งเว็บและแอป</span><button type="button" id="chg">ดูสิ่งที่เปลี่ยน<span data-si="arr"></span></button></div>
       <h2 class="gt" id="dl-h">ดาวน์โหลดข้าวอร่อย SRTC</h2>
-      <p class="lead">สมัครบัญชีบนเว็บไซต์นี้ แล้วใช้บัญชีเดียวกันเข้าแอป สั่งอาหารผ่านแอปข้าวอร่อย ส่วนพ่อค้าแม่ค้าใช้แอปร้านค้าที่แยกไว้ต่างหาก</p>
+      <p class="lead">แอปข้าวอร่อยมีแอปเดียว ลูกค้าใช้สั่งและติดตามออเดอร์ บัญชีแม่ค้าเห็นแท็บร้านฉันเพิ่มขึ้นมา ส่วนผู้ดูแลระบบเห็นหน้าภาพรวม</p>
       <div class="btns"><button type="button" class="ab grad lg" id="dlMain" data-ab="dl">ดาวน์โหลดสำหรับเครื่องนี้</button><button type="button" class="ab ol lg" data-open="customer" data-ab="phone">ลองแอปในเบราว์เซอร์</button></div>
       <small class="cmp">Android 7.0 ขึ้นไปติดตั้งไฟล์ .apk · iPhone, iPad และคอมพิวเตอร์ติดตั้งจากเบราว์เซอร์</small>
       <div class="shots" id="shots"></div>
     </div>
-    <div class="apps2">
+    <div class="apps2 one">
       <article class="acard rv" aria-labelledby="ac-c">
-        <div class="ac-top"><span class="ac-ic" data-mark></span><div><h3 id="ac-c">ข้าวอร่อย SRTC</h3><p>สำหรับนักเรียน นักศึกษา ครู และบุคลากร</p></div><span class="ac-tag">แอปลูกค้า</span></div>
-        <ul class="ac-f"><li>สั่งจากร้านในโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>เห็นร้านเปิด ปิด และของที่หมดก่อนกดสั่ง</li><li>จ่ายพร้อมเพย์ภายใน 5 นาที รับด้วยรหัส 4 หลัก</li></ul>
-        <div class="ac-btns"><button type="button" class="ab wh" data-apk="customer" data-ab="dl"><span class="t2">Android<small>khaoaroi-srtc.apk</small></span></button><button type="button" class="ab ol" data-ios="customer" data-ab="share">iPhone และ iPad</button><button type="button" class="ab ol" data-pc="customer" data-ab="globe">คอมพิวเตอร์</button></div>
+        <div class="ac-top"><span class="ac-ic" data-mark></span><div><h3 id="ac-c">ข้าวอร่อย SRTC</h3><p>นักเรียน นักศึกษา ครู บุคลากร และพ่อค้าแม่ค้า ใช้แอปเดียวกัน</p></div><span class="ac-tag">Android</span></div>
+        <ul class="ac-f"><li>สั่งล่วงหน้าจากร้านในโรงอาหาร เห็นเมนูและวัตถุดิบที่หมดก่อนสั่ง</li><li>โอนเงินภายใน 5 นาที แนบสลิป แล้วรับด้วยรหัส 4 หลัก</li><li>แม่ค้าเปิดปิดร้าน แก้เมนูและสต็อก ตรวจสลิป ได้ในแอปเดียวกัน</li></ul>
+        <div class="ac-btns"><button type="button" class="ab wh" data-apk="customer" data-ab="dl"><span class="t2">Android<small>khaoaroi-food.apk</small></span></button><button type="button" class="ab ol" data-ios="customer" data-ab="share">iPhone และ iPad</button><button type="button" class="ab ol" data-pc="customer" data-ab="globe">คอมพิวเตอร์</button></div>
         <div class="ac-foot"><small data-apkmeta="customer">เวอร์ชัน 2.1.0</small><button type="button" class="ac-try" data-open="customer">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
-      </article>
-      <article class="acard seller rv" id="app-s" aria-labelledby="ac-s">
-        <div class="ac-top"><span class="ac-ic" data-mark-s></span><div><h3 id="ac-s">ข้าวอร่อย ร้านค้า</h3><p>สำหรับพ่อค้าแม่ค้า สหกรณ์ และชมรมที่ขายของ</p></div><span class="ac-tag">แอปร้านค้า</span></div>
-        <ul class="ac-f"><li>รายงานร้านเปิด พักชั่วคราว หรือปิด จากมือถือ</li><li>พิมพ์วัตถุดิบหรือสินค้าเอง แล้วกด มี หรือ หมด</li><li>ส่งรายการและประกาศถึงลูกค้า รับออเดอร์และตรวจสลิป</li></ul>
-        <div class="ac-btns"><button type="button" class="ab wh" data-apk="seller" data-ab="dl"><span class="t2">Android<small>khaoaroi-seller.apk</small></span></button><button type="button" class="ab ol" data-ios="seller" data-ab="share">iPhone และ iPad</button><button type="button" class="ab ol" data-pc="seller" data-ab="globe">คอมพิวเตอร์</button></div>
-        <div class="ac-foot"><small data-apkmeta="seller">เวอร์ชัน 2.1.0</small><button type="button" class="ac-try" data-open="seller">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
-      </article>
-      <article class="acard food rv" id="app-f" aria-labelledby="ac-f">
-        <div class="ac-top"><span class="ac-ic" data-mark></span><div><h3 id="ac-f">ข้าวอร่อย Food</h3><p>แอปสำหรับทดลองระบบ มีข้อมูลร้าน เมนู และออเดอร์ตัวอย่างในเครื่อง ไม่ต้องต่ออินเทอร์เน็ตหรือเซิร์ฟเวอร์</p></div><span class="ac-tag">ทดลองระบบ</span></div>
-        <ul class="ac-f"><li>เข้าได้สามบทบาทจากหน้าเข้าสู่ระบบ: นักศึกษา แม่ค้า และแอดมิน</li><li>ลองสั่งอาหาร จ่ายเงินภายใน 5 นาที และตรวจสลิปฝั่งร้าน</li><li>ข้อมูลที่ลองทำเก็บในเครื่องนี้เท่านั้น ลบแอปแล้วข้อมูลหายด้วย</li></ul>
-        <div class="ac-btns"><button type="button" class="ab wh" data-apk="food" data-ab="dl"><span class="t2">Android<small>khaoaroi-food.apk</small></span></button></div>
-        <div class="ac-foot"><small data-apkmeta="food">เวอร์ชัน 2.1.0</small></div>
       </article>
     </div>
     <div class="qrbox rv" id="qrbox" hidden><div class="q" id="qrImg"></div><div><b>สแกนเพื่อเปิดบนมือถือ</b><p>เปิดหน้านี้บนโทรศัพท์ แล้วเลือกดาวน์โหลดหรือติดตั้งได้ทันที</p><span class="mono" id="qrUrl"></span></div></div>
     <div class="stats rv" id="stats">
-      <div><b><span data-n="2">0</span><i>แอป</i></b><small>แอปลูกค้า และแอปร้านค้า</small></div>
+      <div><b><span data-n="3">0</span><i>บทบาท</i></b><small>นักศึกษา แม่ค้า และผู้ดูแลระบบ ในแอปเดียว</small></div>
       <div><b><span data-n="3">0</span><i>หมวด</i></b><small>โรงอาหาร สหกรณ์ นักเรียนทำขาย</small></div>
       <div><b><span data-n="5">0</span><i>นาที</i></b><small>เวลาโอนเงินต่อออเดอร์</small></div>
       <div><b><span data-n="4">0</span><i>หลัก</i></b><small>รหัสรับอาหาร</small></div>
@@ -1719,8 +1719,8 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
 
 <section class="sec" id="try" aria-labelledby="try-h" style="padding-top:0">
   <div class="wrap">
-    <div class="try-h rv"><span class="chip"><i></i>วิธีใช้งาน</span><h2 class="h2" id="try-h">เลือกแอปและหัวข้อ<br>แล้ว<em>ดูหน้าจอจริง</em></h2><p class="lead">หน้าจอในโทรศัพท์คือหน้าจอเดียวกับในแอป แตะหน้าจอ หรือกด ลองหน้านี้ในแอปตัวอย่าง เพื่อเปิดแอปจริงในเบราว์เซอร์</p></div>
-    <div class="seg" role="tablist" aria-label="เลือกแอป"><button role="tab" type="button" aria-selected="true" data-g="c">แอปข้าวอร่อย</button><button role="tab" type="button" aria-selected="false" data-g="s">แอปร้านค้า</button></div>
+    <div class="try-h rv"><span class="chip"><i></i>วิธีใช้งาน</span><h2 class="h2" id="try-h">เลือกบทบาทและหัวข้อ<br>แล้ว<em>ดูหน้าจอจริง</em></h2><p class="lead">หน้าจอในโทรศัพท์คือหน้าจอเดียวกับในแอป แตะหน้าจอ หรือกด ลองหน้านี้ในแอปตัวอย่าง เพื่อเปิดแอปจริงในเบราว์เซอร์</p></div>
+    <div class="seg" role="tablist" aria-label="เลือกบทบาท"><button role="tab" type="button" aria-selected="true" data-g="c">นักศึกษา</button><button role="tab" type="button" aria-selected="false" data-g="s">แม่ค้า</button><button role="tab" type="button" aria-selected="false" data-g="a">แอดมิน</button></div>
     <div class="try-g" id="tryG">
       <div class="try-side">
         <ol class="topics" id="topics"></ol>
@@ -1744,13 +1744,13 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
 </section>
 
 <section class="sec" id="seller-sec" aria-labelledby="sel-h" style="padding-top:0">
-  <div class="wrap narrow center rv"><span class="chip"><i></i>สำหรับพ่อค้าแม่ค้า</span><h2 class="h2" id="sel-h" style="margin-top:20px">แอปร้านค้าแยกต่างหาก<br><em>รายงานร้าน</em>จากมือถือ</h2><p class="lead" style="margin:18px auto 0">เปิด พัก หรือปิดร้าน พิมพ์ของในร้านแล้วกด มี หรือ หมด ส่งถึงลูกค้าในครั้งเดียว ออเดอร์และสลิปใหม่เด้งพร้อมเสียง</p></div>
+  <div class="wrap narrow center rv"><span class="chip"><i></i>สำหรับพ่อค้าแม่ค้า</span><h2 class="h2" id="sel-h" style="margin-top:20px">ใช้แอปเดียวกับลูกค้า<br><em>ดูแลร้าน</em>จากมือถือ</h2><p class="lead" style="margin:18px auto 0">บัญชีแม่ค้าเห็นแท็บ ร้านฉัน เพิ่มขึ้นมา เปิด พัก หรือปิดร้าน แก้เมนูและสต็อก ปิดวัตถุดิบที่หมด และตรวจสลิปของลูกค้า</p></div>
   <div class="wrap hw sw3">
-    <figure class="hw-s rv"><div class="fph"><div class="scr" data-pv="s-store"></div></div><figcaption><b>หน้าร้าน</b>สถานะร้านที่ลูกค้าเห็น และยอดวันนี้</figcaption></figure>
-    <figure class="hw-s rv"><div class="fph"><div class="scr" data-pv="s-stock"></div></div><figcaption><b>ของในร้าน</b>พิมพ์หัวข้อเอง กด มี หรือ หมด แล้วส่ง</figcaption></figure>
-    <figure class="hw-s rv"><div class="fph"><div class="scr" data-pv="s-orders"></div></div><figcaption><b>ออเดอร์</b>ตรวจสลิป เตือนยอดไม่ตรงและสลิปซ้ำ</figcaption></figure>
+    <figure class="hw-s rv"><div class="fph"><div class="scr" data-pv="s-store"></div></div><figcaption><b>ร้านของฉัน</b>เปิด พัก หรือปิดร้าน และยอดวันนี้</figcaption></figure>
+    <figure class="hw-s rv"><div class="fph"><div class="scr" data-pv="s-menu"></div></div><figcaption><b>เมนูและสต็อก</b>ราคา จำนวนคงเหลือ และสถานะขาย</figcaption></figure>
+    <figure class="hw-s rv"><div class="fph"><div class="scr" data-pv="s-ing"></div></div><figcaption><b>วัตถุดิบวันนี้</b>ปิดสวิตช์ของที่หมด เมนูที่ใช้หยุดขายเอง</figcaption></figure>
   </div>
-  <div class="wrap center sel-cta"><div class="row"><button type="button" class="ab grad lg" data-apk="seller" data-ab="dl">ดาวน์โหลดแอปร้านค้า</button><button type="button" class="ab ol lg" data-open="seller" data-ab="phone">ลองแอปร้านค้าในเบราว์เซอร์</button></div><p class="sample">ภาพหน้าจอใช้ข้อมูลตัวอย่าง · บัญชีร้านสร้างโดยผู้ดูแลระบบบนเว็บไซต์นี้</p></div>
+  <div class="wrap center sel-cta"><div class="row"><button type="button" class="ab grad lg" data-apk="customer" data-ab="dl">ดาวน์โหลดแอปข้าวอร่อย</button><button type="button" class="ab ol lg" data-open="customer" data-route="s:seller/orders" data-ab="phone">ลองในบทบาทแม่ค้า</button></div><p class="sample">ภาพหน้าจอจากแอปจริง ใช้ข้อมูลตัวอย่าง</p></div>
 </section>
 
 <section class="sec center" id="status" aria-labelledby="st-h" style="padding-top:0">
@@ -1782,16 +1782,16 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
   <div class="wrap narrow">
     <h2 class="h2 rv" id="faq-h">คำถามที่พบบ่อย</h2>
     <div class="faq rv">
-      <details><summary>ใครใช้งานได้บ้าง</summary><p>นักเรียน นักศึกษา ครู และบุคลากรที่มีอีเมล @srtc.ac.th สมัครบัญชีบนเว็บไซต์นี้ แล้วใช้บัญชีเดียวกันเข้าแอปข้าวอร่อย ส่วนพ่อค้าแม่ค้าใช้บัญชีร้านที่ผู้ดูแลระบบสร้างให้ เข้าแอปร้านค้า</p></details>
+      <details><summary>ใครใช้งานได้บ้าง</summary><p>นักเรียน นักศึกษา ครู และบุคลากรที่มีอีเมล @srtc.ac.th สมัครบัญชีบนเว็บไซต์นี้ แล้วใช้บัญชีเดียวกันเข้าแอปข้าวอร่อย พ่อค้าแม่ค้าใช้แอปเดียวกัน เมื่อผู้ดูแลระบบอนุมัติร้านแล้ว แท็บร้านฉันจะขึ้นมาเอง</p></details>
       <details><summary>ทำไมต้องสมัครบนเว็บไซต์ก่อน</summary><p>เว็บไซต์เป็นที่สมัครบัญชีและตรวจว่าเป็นอีเมลของวิทยาลัย แอปจึงมีแค่หน้าเข้าสู่ระบบ ขั้นตอนในแอปสั้นลง และกันคนนอกสร้างบัญชีจากในแอป</p></details>
-      <details><summary>แอปร้านค้าต่างจากแอปข้าวอร่อยอย่างไร</summary><p>แอปข้าวอร่อยใช้สั่งและติดตามออเดอร์ แอปร้านค้าใช้รายงานร้านเปิด ปิด พิมพ์ของในร้านพร้อมสถานะ มี หรือ หมด ส่งประกาศถึงลูกค้า และรับออเดอร์กับตรวจสลิป บัญชีร้านเข้าแอปข้าวอร่อยเพื่อสั่งของได้เหมือนคนอื่น</p></details>
+      <details><summary>แม่ค้าต้องโหลดแอปแยกไหม</summary><p>ไม่ต้อง ใช้แอปข้าวอร่อยตัวเดียวกัน บัญชีที่เป็นแม่ค้าจะเห็นแท็บ ร้านฉัน สำหรับเปิดปิดร้าน แก้เมนูและสต็อก ปิดวัตถุดิบที่หมด ส่งประกาศ และตรวจสลิป และยังสั่งอาหารจากร้านอื่นได้เหมือนทุกคน</p></details>
       <details><summary>สหกรณ์และของที่นักเรียนทำขายสั่งได้เหมือนร้านในโรงอาหารไหม</summary><p>ได้ ทั้งสองหมวดอยู่ในแอปเดียวกัน จ่ายพร้อมเพย์ของร้านนั้น แล้วไปรับที่ร้านด้วยรหัส 4 หลักเหมือนกัน ร้านของนักเรียนบอกแผนกหรือชมรมไว้ที่หน้าร้าน</p></details>
       <details><summary>ถ้าโอนเงินไม่ทันใน 5 นาทีจะเป็นอย่างไร</summary><p>ออเดอร์จะหมดเวลาอัตโนมัติ และระบบคืนจำนวนอาหารให้ร้าน สั่งใหม่ได้ทันที ทั้งนี้มีออเดอร์ที่ยังไม่ชำระค้างอยู่ได้ไม่เกิน 2 ออเดอร์</p></details>
       <details><summary>ยกเลิกออเดอร์ได้ไหม</summary><p>ยกเลิกในแอปได้เมื่อยังไม่ได้ส่งสลิป หรือเมื่อสลิปถูกปฏิเสธ ระบบคืนจำนวนอาหารให้ร้านทันที</p></details>
       <details><summary>สลิปถูกปฏิเสธต้องทำอย่างไร</summary><p>แม่ค้าจะเลือกเหตุผลให้เห็น เช่น ยอดเงินไม่ตรง แนบสลิปใหม่ได้จากหน้าชำระเงินของออเดอร์นั้นภายในเวลาที่เหลือ</p></details>
       <details><summary>ติดตั้งบน iPhone ได้ไหม</summary><p>ได้ เปิดหน้าแอปบนเว็บไซต์ของวิทยาลัยด้วย Safari แล้วเลือก เพิ่มไปยังหน้าจอโฮม แอปจะเปิดเต็มจอเหมือนแอปทั่วไป ไฟล์ .apk ใช้ได้เฉพาะ Android</p></details>
       <details><summary>ทำไมติดตั้ง .apk แล้วเครื่องถามก่อน</summary><p>ไฟล์แจกจากเว็บไซต์ของระบบโดยตรง ไม่ได้ผ่าน Play Store เครื่องจึงขออนุญาตก่อนติดตั้ง ให้ดาวน์โหลดจากหน้านี้เท่านั้น</p></details>
-      <details><summary>ข้อมูลในหน้านี้เก็บไว้ที่ไหน</summary><p>เว็บไซต์และแอปตัวอย่างบนลิงก์นี้เก็บบัญชี ออเดอร์ และสลิปไว้ในเบราว์เซอร์ของเครื่องที่ใช้อยู่ แอปลูกค้าและแอปร้านค้าที่เปิดในเบราว์เซอร์เดียวกันเห็นข้อมูลชุดเดียวกัน ระบบจริงบนเซิร์ฟเวอร์ของวิทยาลัยใช้ฐานข้อมูลกลาง ทุกเครื่องเห็นตรงกัน</p></details>
+      <details><summary>ข้อมูลในหน้านี้เก็บไว้ที่ไหน</summary><p>เว็บไซต์และแอปตัวอย่างบนลิงก์นี้เก็บบัญชี ออเดอร์ และสลิปไว้ในเบราว์เซอร์ของเครื่องที่ใช้อยู่ แอปตัวอย่างที่เปิดบนเว็บไซต์เก็บข้อมูลตัวอย่างไว้ในเบราว์เซอร์เช่นกัน ระบบจริงบนเซิร์ฟเวอร์ของวิทยาลัยใช้ฐานข้อมูลกลาง ทุกเครื่องเห็นตรงกัน</p></details>
       <details><summary>รูปสลิปของฉันปลอดภัยไหม</summary><p>สลิปเก็บไว้นอกโฟลเดอร์ที่เปิดผ่านเว็บได้ และเปิดดูได้เฉพาะเจ้าของออเดอร์กับร้านของออเดอร์นั้นผ่านระบบที่ตรวจสิทธิ์แล้ว</p></details>
     </div>
   </div>
@@ -1802,14 +1802,14 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
     <div class="mk" data-mark></div>
     <h2 class="h2 rv" id="get-h">พักเที่ยงนี้<br><em>ไม่ต้องต่อคิว</em></h2>
     <div class="row"><a class="ab grad lg" href="#download" data-ab="dl">ดาวน์โหลดแอปข้าวอร่อย</a><button type="button" class="ab ol lg" data-open="customer" data-ab="phone">ลองแอปในเบราว์เซอร์</button></div>
-    <small>พ่อค้าแม่ค้าดาวน์โหลดแอปร้านค้าได้ในส่วน สำหรับร้านค้า</small>
+    <small>พ่อค้าแม่ค้าใช้แอปเดียวกัน เข้าสู่ระบบแล้วแท็บร้านฉันจะขึ้นมาเอง</small>
     <a class="lnk" href="#try" data-try="menu">หรือดูวิธีใช้ในโทรศัพท์จำลอง →</a>
   </div>
 </section>
 <footer class="foot">
   <div class="wrap fg">
     <div><a class="brand" href="#home"><span data-mark></span>ข้าวอร่อย SRTC</a><p>ระบบสั่งจองอาหารล่วงหน้า สำหรับโรงอาหาร วิทยาลัยเทคนิคสุราษฎร์ธานี</p></div>
-    <div><h4>แอป</h4><a href="#download">ดาวน์โหลดแอปข้าวอร่อย</a><a href="#seller-sec">ดาวน์โหลดแอปร้านค้า</a><a role="button" tabindex="0" data-ios="customer">ติดตั้งบน iPhone</a><a role="button" tabindex="0" data-open="customer">ลองแอปในเบราว์เซอร์</a></div>
+    <div><h4>แอป</h4><a href="#download">ดาวน์โหลดแอปข้าวอร่อย</a><a role="button" tabindex="0" data-ios="customer">ติดตั้งบน iPhone</a><a role="button" tabindex="0" data-open="customer">ลองแอปในเบราว์เซอร์</a></div>
     <div><h4>ช่วยเหลือ</h4><a href="#try">วิธีใช้งาน</a><a href="#faq">คำถามที่พบบ่อย</a><a href="#seller-sec">สำหรับร้านค้า</a></div>
     <div><h4>วิทยาลัย</h4><p>วิทยาลัยเทคนิคสุราษฎร์ธานี<br>143 ถนนดอนนก ตำบลตลาด อำเภอเมือง จังหวัดสุราษฎร์ธานี 84000</p></div>
   </div>
@@ -1835,7 +1835,7 @@ const APP_KIND = 'web';
 const SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 /* ---------- 0. ตัวช่วย ---------- */
-const CONFIG = { app: 'app/', seller: 'seller/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.1.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
+const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.1.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
 const KIND = typeof APP_KIND === 'string' ? APP_KIND : 'web';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3209,7 +3209,7 @@ function route() {
   if (h === 'signin' || h === 'signup') { history.replaceState(null, '', '#home'); route(); return; }
   const r = parse(h);
   if (r.box === 'admin' && u.role !== 'admin') { toast('หน้าผู้ดูแลระบบใช้ได้เฉพาะบัญชีผู้ดูแล', 'warn'); history.replaceState(null, '', '#home'); show({ box: 'home', view: 'home' }); return; }
-  if (r.moved) { history.replaceState(null, '', '#' + r.sec); toast(r.moved === 'seller' ? 'หน้าร้านย้ายไปอยู่ในแอปร้านค้าแล้ว ดาวน์โหลดหรือเปิดแอปตัวอย่างได้ที่นี่' : 'การสั่งอาหารย้ายไปอยู่ในแอปข้าวอร่อยแล้ว ดาวน์โหลดหรือเปิดแอปตัวอย่างได้ที่นี่', 'info', 5000); }
+  if (r.moved) { history.replaceState(null, '', '#' + r.sec); toast(r.moved === 'seller' ? 'หน้าร้านย้ายไปอยู่ในแอปข้าวอร่อยแล้ว (แท็บร้านฉัน) ดาวน์โหลดหรือเปิดแอปตัวอย่างได้ที่นี่' : 'การสั่งอาหารย้ายไปอยู่ในแอปข้าวอร่อยแล้ว ดาวน์โหลดหรือเปิดแอปตัวอย่างได้ที่นี่', 'info', 5000); }
   show(r);
 }
 function show(r) {
@@ -3239,27 +3239,40 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) docu
 
 /* ---------- 7. หน้าจอแอปในโทรศัพท์บนเว็บไซต์: ใช้หน้าจอจริงของแอปข้าวอร่อยและแอปร้านค้า ---------- */
 const sb = (t) => `<div class="sb"><span>${t}</span><span class="sbi">${SBAR}</span></div>`;
-const oldScreen = () => `<div class="ap oldm">${sb('12:05')}<div class="om-n"><span class="lgm">${MARK}</span>ข้าวอร่อย SRTC</div><div class="om-c"><span class="om-k"><i></i>โรงอาหาร วิทยาลัยเทคนิคสุราษฎร์ธานี</span><h3>สั่งข้าวล่วงหน้า<br><em>ถึงร้านก็รับได้เลย</em></h3><p>เลือกร้าน เลือกเมนู โอนผ่านพร้อมเพย์ แล้วรอรับด้วยรหัส 4 หลัก ไม่ต้องยืนต่อคิวช่วงพักเที่ยง</p><span class="om-b w">ดาวน์โหลดสำหรับ Android</span><span class="om-b g">ติดตั้งบน iPhone</span><span class="om-b y">แอปสำหรับร้านค้า</span></div></div>`;
+const oldScreen = () => `<div class="ap oldm">${sb('12:05')}<div class="om-n"><span class="lgm">${MARK}</span>ข้าวอร่อย SRTC</div><div class="om-c"><span class="om-k"><i></i>โรงอาหาร วิทยาลัยเทคนิคสุราษฎร์ธานี</span><h3>สั่งข้าวล่วงหน้า<br><em>ถึงร้านก็รับได้เลย</em></h3><p>เลือกร้าน เลือกเมนู โอนผ่านพร้อมเพย์ แล้วรอรับด้วยรหัส 4 หลัก ไม่ต้องยืนต่อคิวช่วงพักเที่ยง</p><span class="om-b w">ดาวน์โหลดสำหรับ Android</span><span class="om-b g">ติดตั้งบน iPhone</span><span class="om-b y">ลองแอปในเบราว์เซอร์</span></div></div>`;
 const splashScreen = () => `<div class="ap spl"><span class="lgm">${MARK}</span><b>ข้าวอร่อย SRTC</b><small>สั่งก่อน มาถึงก็รับ</small></div>`;
 /* วาดหน้าจอลงในกรอบโทรศัพท์ คืนค่าอัตราย่อของภาพ */
 function paint(scr, v) {
   if (v === 'old') { scr.innerHTML = oldScreen(); return 1; }
-  if (v === 'splash') { scr.innerHTML = splashScreen(); return 1; }
-  return paintShot(scr, v);
+  return paintFood(scr, v);
 }
+/* หน้าจอจริงของแอปข้าวอร่อย (ภาพจากแอปที่ติดตั้งในโทรศัพท์ กว้าง 390 จุด) วางใต้แถบสถานะ */
+const FOOD_MARKS = { shop: { st: [267, 287], low: [175, 456], add: [302, 565], cart: [195, 768] } };
+function paintFood(scr, v) {
+  const w = scr.clientWidth || 280, h = scr.clientHeight || 600, k = w / 390;
+  const marks = Object.entries(FOOD_MARKS[v] || {}).map(([m, [x, y]]) => `<i class="fd-m" data-h="${m}" style="left:${x}px;top:${y + 46}px"></i>`).join('');
+  const body = v === 'splash' ? `<div class="fd-spl"><span class="lgm">${MARK}</span><b>ข้าวอร่อย SRTC</b><span class="fd-dots"><i></i><i></i><i></i></span></div>` : `<img src="screens/${v}.webp" alt="" decoding="async" draggable="false">`;
+  scr.innerHTML = `<div class="kfit" style="width:390px;height:${(h / k).toFixed(0)}px;transform:scale(${k.toFixed(4)})"><div class="fd${v === 'login' ? ' dk' : ''}"><div class="fd-sb"><b>12:05</b><span>${SBAR}</span></div>${body}${marks}</div></div>`;
+  return k;
+}
+const rt = (role, path) => role + ':' + path;
 const TOPICS_C = [
-  { t: 'หน้าหลักแบบแอปสั่งอาหาร', s: 'โรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย ในหน้าเดียว', v: 'home', r: 'home', p: 'เปิดแอปแล้วเห็นทันทีว่าร้านไหนเปิดอยู่ คิวสั้นแค่ไหน และร้านเพิ่งแจ้งอะไร แยกเป็นสามหมวดให้เลือกเร็ว เหมือนแอปสั่งอาหารที่คุ้นมือ', b: ['ค้นหาร้าน เมนู หรือของใช้ได้จากช่องเดียว', 'ร้านแจ้งล่าสุด เลื่อนดูแนวนอนได้', 'สั่งอีกครั้ง กดเดียวได้ตะกร้าเดิม'] },
-  { t: 'เห็นของหมดก่อนสั่ง', s: 'แม่ค้าแจ้งจากแอปร้านค้า ลูกค้าเห็นที่หน้าร้านทันที', v: 'shop', r: 'shop-1', p: 'หน้าร้านบอกสถานะร้าน เวลารอ คิว และรายการของในร้านวันนี้ที่แม่ค้าส่งมา ถ้าวัตถุดิบหมด เมนูที่ใช้ของนั้นจะมีป้ายเตือน', b: ['สถานะ เปิดอยู่ พักชั่วคราว หรือปิดแล้ว ตามที่ร้านรายงาน', 'ประกาศที่ร้านปักหมุดไว้', 'แท็บหมวดเมนูติดหัวจอ เลื่อนหาเร็ว'] },
-  { t: 'ตะกร้าและเลื่อนยืนยัน', s: 'เลือกเวลารับ ใส่หมายเหตุ แล้วเลื่อนปุ่มเพื่อสั่ง', v: 'cart', r: 'cart', p: 'ตะกร้าแก้จำนวนได้ในหน้าเดียว เลือกเวลาไปรับเป็นช่วง 15 นาที เขียนหมายเหตุถึงร้าน แล้วเลื่อนปุ่มไปทางขวาเพื่อยืนยัน กันกดสั่งโดยไม่ตั้งใจ', b: ['สั่งได้ทีละร้านต่อหนึ่งตะกร้า', 'ร้านปิดหรือค้างชำระเกินกำหนด ปุ่มจะล็อกพร้อมบอกเหตุผล', 'ตะกร้าอยู่ในเครื่อง ปิดแอปแล้วกลับมาสั่งต่อได้'] },
-  { t: 'จ่ายด้วยพร้อมเพย์', s: 'QR ของร้าน พร้อมเวลานับถอยหลัง 5 นาที', v: 'pay', r: 'orders', p: 'หลังยืนยันจะเห็น QR พร้อมเพย์ของร้านและยอดเงิน โอนจากแอปธนาคารแล้วแนบรูปสลิปในหน้าเดียวกัน ระบบตรวจว่าสลิปเคยถูกใช้กับออเดอร์อื่นหรือไม่', b: ['เกิน 5 นาที ออเดอร์หมดเวลาและคืนจำนวนให้ร้าน', 'สลิปถูกปฏิเสธ แอปบอกเหตุผลและให้แนบใหม่', 'QR ในโหมดทดลองเป็นตัวอย่าง ห้ามสแกนจ่าย'] },
-  { t: 'รับด้วยรหัส 4 หลัก', s: 'อาหารพร้อมแล้วแอปเด้งบอก แสดงรหัสที่หน้าร้าน', v: 'ready', r: 'orders', p: 'ทุกออเดอร์มีรหัสรับของตัวเอง เมื่อร้านกดพร้อมรับ แอปมีเสียงแจ้งและแสดงรหัสตัวใหญ่ แม่ค้าพิมพ์รหัสให้ตรงก่อนส่งมอบ', b: ['บันทึกเวลาไปรับลงปฏิทินได้ (.ics)', 'ให้คะแนนร้านหลังรับอาหาร', 'ประวัติออเดอร์ย้อนดูได้ทุกเมื่อ'] },
-  { t: 'อัปเดตจากร้าน', s: 'ร้านปิดชั่วคราว ของหมด หรือเมนูพิเศษ แจ้งถึงทุกคน', v: 'feed', r: 'feed', p: 'ทุกครั้งที่แม่ค้ารายงานสถานะร้าน ส่งรายการของในร้าน หรือประกาศ ลูกค้าที่เปิดแอปอยู่จะเห็นแจ้งเตือนทันที และย้อนดูทั้งหมดได้ที่กระดิ่งมุมบน', b: ['แยกสีตามประเภท สถานะร้าน ของในร้าน และประกาศ', 'ปิดการเด้งแจ้งได้ในหน้าบัญชี', 'อัปเดตใหม่มีจุดแดงบอกจำนวน'] },
+  { t: 'หน้าแรกของแอป', s: 'ร้านที่เปิดอยู่ ออเดอร์ที่กำลังทำ และช่องค้นหา', v: 'home', r: rt('c', 'shops'), p: 'เปิดแอปแล้วเห็นทันทีว่ามีร้านเปิดกี่ร้าน เมนูพร้อมขายกี่อย่าง และออเดอร์ของเราถึงขั้นไหน แยกหมวดร้านให้เลือกเร็ว', b: ['ค้นหาร้านหรือเมนูจากช่องเดียว', 'สลับให้เห็นเฉพาะร้านที่เปิด', 'ป้ายด้านบนบอกเมื่ออาหารพร้อมรับ'] },
+  { t: 'เห็นของหมดก่อนสั่ง', s: 'ร้านประกาศวัตถุดิบหมด เมนูที่ใช้ของนั้นขึ้นป้ายเตือน', v: 'shop', r: rt('c', 'shops/2'), p: 'หน้าร้านบอกสถานะร้าน เวลาเปิด และประกาศจากร้าน ถ้าวัตถุดิบหมด เมนูที่ใช้ของนั้นจะมีป้ายเตือนและกดสั่งไม่ได้', b: ['สถานะ เปิดอยู่ พักชั่วคราว หรือปิด ตามที่ร้านกด', 'แท็บ พร้อมขาย และ หมดแล้ว', 'กดหัวใจเก็บเป็นร้านโปรด'] },
+  { t: 'ตะกร้าและยืนยันสั่งจอง', s: 'ใส่หมายเหตุถึงร้าน แล้วยืนยันเพื่อเริ่มนับเวลาโอน', v: 'cart', r: rt('c', 'shops/1'), p: 'กดเพิ่มเมนูจากหน้าร้าน แล้วเปิดตะกร้าเพื่อปรับจำนวน เขียนหมายเหตุ และดูยอดชำระ ก่อนยืนยันระบบถามซ้ำอีกครั้ง', b: ['สั่งได้ทีละร้าน รับเองที่ร้าน', 'ค่าบริการฟรี', 'ยืนยันแล้วมีเวลาโอน 5 นาที'] },
+  { t: 'โอนเงินภายใน 5 นาที', s: 'เลขบัญชีและ QR พร้อมเพย์ของร้าน พร้อมนาฬิกานับถอยหลัง', v: 'pay', r: rt('c', 'orders'), p: 'หลังยืนยันจะเห็นยอดที่ต้องโอน บัญชีของร้าน และ QR พร้อมเพย์ โอนแล้วแนบสลิปในหน้าเดียวกัน ถ้าเกินเวลา ออเดอร์ยกเลิกและคืนสต็อกเอง', b: ['คัดลอกยอดและเลขบัญชีได้ในแตะเดียว', 'ขั้นตอน สั่งจอง โอน ร้านตรวจ รับอาหาร', 'แม่ค้าตรวจสลิปเอง ไม่ใช่ระบบอัตโนมัติ'] },
+  { t: 'รับด้วยรหัส 4 หลัก', s: 'ร้านยืนยันยอดแล้ว แอปแสดงรหัสรับอาหาร', v: 'ready', r: rt('c', 'orders/1/pay'), p: 'เมื่อร้านยืนยันว่าได้รับเงินแล้ว แอปแสดงรหัส 4 หลัก พออาหารพร้อม ป้ายด้านบนจะเปลี่ยนเป็น อาหารพร้อมรับ แจ้งรหัสนี้ที่ร้าน', b: ['ไทม์ไลน์บอกเวลาทุกขั้น', 'ใช้รหัสแทนการเรียกชื่อ', 'ดูย้อนหลังได้ในหน้าออเดอร์'] },
+  { t: 'ออเดอร์ของฉัน', s: 'ออเดอร์ที่กำลังทำ และประวัติ', v: 'orders', r: rt('c', 'orders'), p: 'รวมทุกออเดอร์ไว้ในหน้าเดียว แยกกำลังดำเนินการกับประวัติ ออเดอร์ที่รอโอนมีแถบนับเวลาด้านบนให้กดกลับไปจ่ายได้เลย', b: ['สรุปยอดและจำนวนออเดอร์', 'ปุ่มชำระเงิน หรือแนบสลิป', 'รีเฟรชเองทุกไม่กี่วินาที'] },
 ];
 const TOPICS_S = [
-  { t: 'รายงานร้านเปิด ปิด', s: 'กดครั้งเดียว ลูกค้าเห็นสถานะใหม่ทันที', v: 's-store', r: 'store', p: 'หน้าแรกของแอปร้านค้ามีปุ่มใหญ่สามปุ่ม เปิดขาย พักชั่วคราว และปิดร้าน กดแล้วเลือกข้อความถึงลูกค้าได้ เช่น พักเที่ยง กลับมา 13:00', b: ['ร้านที่พักหรือปิด ลูกค้ายังเห็นร้านแต่สั่งไม่ได้', 'สรุปออเดอร์และยอดวันนี้ในหน้าเดียว', 'เตือนเมื่อแก้ของในร้านแล้วยังไม่ได้ส่ง'] },
-  { t: 'พิมพ์ของในร้านเอง', s: 'ตั้งหัวข้อวัตถุดิบหรือสินค้า แล้วกด มี หรือ หมด', v: 's-stock', r: 'stock', p: 'แม่ค้าพิมพ์ชื่อวัตถุดิบหรือสินค้าที่อยากให้ลูกค้ารู้ เช่น ไข่ไก่ หมูสับ น้ำแข็ง แล้วกดสลับ มี หรือ หมด ได้ทีละรายการ มีคำแนะนำให้กดเพิ่มเร็ว', b: ['ลบหรือเพิ่มรายการได้ตลอดวัน', 'เห็นว่าลูกค้ากำลังเห็นรายการไหนอยู่', 'แท็บเมนูที่ขาย แก้ราคา จำนวน และปิดขายเมนูได้'] },
-  { t: 'ส่งรายการถึงลูกค้า', s: 'ส่งประกาศและรายการของในร้านไปหน้าลูกค้า', v: 's-updates', r: 'updates', p: 'กดส่งรายการของในร้าน หรือพิมพ์ประกาศสั้น ๆ แล้วส่ง ลูกค้าเห็นทั้งที่หน้าร้าน หน้าหลัก และหน้าอัปเดตจากร้าน เลือกปักหมุดประกาศไว้บนหน้าร้านได้', b: ['ข้อความด่วนให้กดเลือก ไม่ต้องพิมพ์เอง', 'ประวัติที่ส่งแล้วย้อนดูได้', 'ส่งรายการของพร้อมประกาศในครั้งเดียว'] },
-  { t: 'รับออเดอร์และตรวจสลิป', s: 'สลิปใหม่เด้งพร้อมเสียง ยืนยันหรือปฏิเสธได้ทันที', v: 's-orders', r: 'orders', p: 'ออเดอร์แยกเป็น ตรวจสลิป ต้องทำ รอรับ รอโอน และเสร็จวันนี้ ระบบเตือนเมื่อยอดในสลิปไม่ตรงหรือรูปสลิปซ้ำ ส่งมอบด้วยรหัส 4 หลักจากลูกค้า', b: ['ติ๊กว่าได้รับเงินแล้วก่อนกดยืนยัน', 'ปฏิเสธพร้อมเหตุผลให้ลูกค้าเห็น', 'กรอกรหัสรับผิดหลายครั้ง ระบบแจ้งผู้ดูแล'] },
+  { t: 'เปิด พัก หรือปิดร้าน', s: 'กดครั้งเดียว ลูกค้าเห็นสถานะใหม่ทันที', v: 's-store', r: rt('s', 'seller/orders'), p: 'บัญชีที่เป็นแม่ค้าจะเห็นแท็บ ร้านฉัน ในแอปเดียวกัน หน้าแรกของร้านมีปุ่มเปิดร้าน พักชั่วคราว ปิดร้าน และยอดที่ยืนยันแล้ววันนี้', b: ['เลือกร้านได้ถ้าดูแลหลายร้าน', 'ตัวเลขออเดอร์แยกตามสถานะ', 'ใช้แอปเดียวกับที่ลูกค้าใช้'] },
+  { t: 'ออเดอร์และตรวจสลิป', s: 'ดูสลิป ยืนยันยอด หรือปฏิเสธพร้อมเหตุผล', v: 's-orders', r: rt('s', 'seller/orders'), p: 'ออเดอร์ใหม่เข้ารายการทันที แยกแท็บ รอตรวจสลิป และ รอโอน ค้นหาด้วยเลขออเดอร์ รหัสรับ หรือชื่อลูกค้า', b: ['ยืนยันยอดแล้วลูกค้าได้รหัสรับ', 'กดพร้อมรับเมื่ออาหารเสร็จ', 'ปฏิเสธสลิปพร้อมบอกเหตุผล'] },
+  { t: 'เมนูและสต็อก', s: 'ราคา จำนวนคงเหลือ และสถานะขาย', v: 's-menu', r: rt('s', 'seller/menu'), p: 'แก้ราคาและจำนวนคงเหลือของแต่ละเมนูได้จากโทรศัพท์ เลือกสถานะ ขาย ปิดขาย หรือซ่อน ลูกค้าเห็นค่าใหม่ทันที', b: ['ปุ่ม +10 เติมสต็อกเร็ว', 'ค้นหาเมนู', 'เมนูหมดจะขึ้นป้ายที่หน้าร้าน'] },
+  { t: 'วัตถุดิบวันนี้', s: 'ปิดสวิตช์วัตถุดิบที่หมด เมนูที่ใช้ของนั้นหยุดขายเอง', v: 's-ing', r: rt('s', 'seller/ingredients'), p: 'ตั้งรายการวัตถุดิบของร้าน แล้วผูกกับเมนู เมื่อของหมดแค่ปิดสวิตช์ เมนูที่ใช้ของนั้นจะขึ้นป้าย วัตถุดิบหมด ให้ลูกค้าเห็น', b: ['เห็นว่าวัตถุดิบใช้กับเมนูไหน', 'เปิดคืนได้ทันทีเมื่อของมา', 'ไม่ต้องแก้เมนูทีละรายการ'] },
+  { t: 'ประกาศถึงลูกค้า', s: 'แจ้งข่าว คำเตือน หรือเมนูพิเศษ', v: 's-notices', r: rt('s', 'seller/notices'), p: 'เขียนประกาศสั้น ๆ ให้ขึ้นที่หน้าร้าน มีหัวข้อสำเร็จรูป เช่น วันนี้ปิดเร็ว หรือ ช่วงพักเที่ยงอาจรอนาน เลือกเป็นข่าวทั่วไปหรือคำเตือน', b: ['หัวข้อสำเร็จรูปกดเดียว', 'ดูประกาศที่แสดงอยู่', 'ลบประกาศเก่าได้'] },
+];
+const TOPICS_A = [
+  { t: 'ภาพรวมโรงอาหาร', s: 'ผู้ใช้ ร้าน ออเดอร์วันนี้ และคำขอเปิดร้าน', v: 'admin', r: rt('a', 'admin'), p: 'ผู้ดูแลระบบเห็นตัวเลขของทั้งโรงอาหาร อนุมัติร้านใหม่ ดูแลสถานะร้าน และตรวจบันทึกการใช้งาน', b: ['อนุมัติหรือปฏิเสธคำขอเปิดร้าน', 'จำนวนสลิปที่รอตรวจ', 'ยอดขายรวมวันนี้'] },
 ];
 
 /* ---------- 8. โทรศัพท์ 3 มิติ ---------- */
@@ -3285,7 +3298,7 @@ const ctaB = $('#ctaB'), hint = $('#hint'), pvA = $('#pvA'), phA = $('#phA'), sh
 const A = buildPhone(phA, 300, 620);
 const C = buildPhone($('#phCi'), 300, 620);
 const PH_H = 620, PH_W = 300, PERSP = 1800, SPLIT = .56;
-const HOTS = [['st', 'สถานะร้าน', 'แม่ค้ากดรายงานจากแอปร้านค้า', 0], ['low', 'ของในร้านวันนี้', 'รู้ก่อนสั่งว่าอะไรหมด', 1], ['add', 'ปุ่มเพิ่ม', 'สูงสุด 10 จานต่อเมนู', 0], ['cart', 'ตะกร้า', 'สั่งได้ทีละร้าน', 1]];
+const HOTS = [['st', 'สถานะร้าน', 'แม่ค้ากดเปิด พัก หรือปิดในแอป', 0], ['low', 'ประกาศวัตถุดิบหมด', 'รู้ก่อนสั่งว่าเมนูไหนทำไม่ได้', 1], ['add', 'แท็บหมดแล้ว', 'ดูเฉพาะเมนูที่หมด', 0], ['cart', 'ตะกร้า', 'สั่งได้ทีละร้าน', 1]];
 const hsA = document.createElement('div'); hsA.className = 'hs'; A.fr.appendChild(hsA);
 hsA.innerHTML = HOTS.map(([k, l, v, left]) => `<button type="button" class="hot" data-side="${left ? 'l' : 'r'}" data-k="${k}" aria-label="${l}: ${v}"><span class="dt"></span><span class="lb">${l}<em>${v}</em></span></button>`).join('');
 const hotEls = $$('.hot', hsA);
@@ -3447,8 +3460,8 @@ paint(C.scr, 'home');
 const topicsEl = $('#topics'), tpM = $('#tpM'), cap = $('#cap'), pvB = $('#pvB'), phB = $('#phB'), tryP = $('#tryP');
 const B = buildPhone(phB, 310, 640);
 let GK = 'c', selB = 0;
-const GT = () => (GK === 'c' ? TOPICS_C : TOPICS_S);
-const tpBody = (t) => `<div class="tp-c"><p>${t.p}</p><ul>${t.b.map((x) => `<li>${x}</li>`).join('')}</ul><div class="row2"><button type="button" class="btn btn-w sm" data-open="${GK === 'c' ? 'customer' : 'seller'}" data-route="${t.r}">ลองหน้านี้ในแอปตัวอย่าง</button></div></div>`;
+const GT = () => (GK === 's' ? TOPICS_S : GK === 'a' ? TOPICS_A : TOPICS_C);
+const tpBody = (t) => `<div class="tp-c"><p>${t.p}</p><ul>${t.b.map((x) => `<li>${x}</li>`).join('')}</ul><div class="row2"><button type="button" class="btn btn-w sm" data-open="customer" data-route="${t.r}">ลองหน้านี้ในแอปตัวอย่าง</button></div></div>`;
 function renderTopics() {
   topicsEl.innerHTML = GT().map((t, i) => `<li class="tp${i === selB ? ' on' : ''}"><button type="button" class="tp-h" data-i="${i}" aria-expanded="${i === selB}"><span class="ix">0${i + 1}</span><span>${t.t}<small>${t.s}</small></span><span class="ar">→</span></button><div class="tp-b"><div>${tpBody(t)}</div></div></li>`).join('');
   tpM.innerHTML = tpBody(GT()[selB]);
@@ -3464,7 +3477,7 @@ function setGuide(k) { if (GK === k) return; GK = k; selB = 0; renderTopics(); p
 function poseB(px = 0, py = 0) { phB.style.transform = `rotateX(${(4 - py * 6).toFixed(2)}deg) rotateY(${(-12 + px * 10).toFixed(2)}deg)`; }
 topicsEl.addEventListener('click', (e) => { const h = e.target.closest('.tp-h'); if (h) selectTopic(+h.dataset.i); });
 $$('#try .seg button').forEach((b) => b.addEventListener('click', () => setGuide(b.dataset.g)));
-B.scr.addEventListener('click', () => openAppPreview(GK === 'c' ? 'customer' : 'seller', GT()[selB].r));
+B.scr.addEventListener('click', () => openAppPreview('customer', GT()[selB].r));
 if (FINE && !RM) {
   $('#try').addEventListener('pointermove', (e) => {
     if (pvB.contains(e.target)) { poseB(); return; }
@@ -3475,13 +3488,10 @@ if (FINE && !RM) {
 }
 renderTopics();
 
-/* ---------- 11. ดาวน์โหลด: แอปข้าวอร่อย (ลูกค้า) และแอปร้านค้า (พ่อค้าแม่ค้า) ---------- */
-const APPS = {
-  customer: { name: 'ข้าวอร่อย SRTC', short: 'แอปข้าวอร่อย', apk: CONFIG.apk, file: 'khaoaroi-srtc.apk', path: CONFIG.app, save: 'khaoaroi-srtc.html' },
-  seller: { name: 'ข้าวอร่อย ร้านค้า', short: 'แอปร้านค้า', apk: CONFIG.apkSeller, file: 'khaoaroi-seller.apk', path: CONFIG.seller, save: 'khaoaroi-seller.html' },
-  food: { name: 'ข้าวอร่อย Food', short: 'แอปทดลองระบบ', apk: CONFIG.apkFood, file: 'khaoaroi-food.apk', path: CONFIG.app, save: 'khaoaroi-srtc.html' },
-};
-const live = { customer: null, seller: null, food: null };
+/* ---------- 11. ดาวน์โหลด: แอปข้าวอร่อยแอปเดียว ใช้ได้ทั้งนักศึกษา แม่ค้า และผู้ดูแลระบบ ---------- */
+const KAPP = { name: 'ข้าวอร่อย SRTC', short: 'แอปข้าวอร่อย', apk: CONFIG.apkFood, file: 'khaoaroi-food.apk', path: CONFIG.food };
+const APPS = { customer: KAPP, seller: KAPP };
+const live = { customer: null };
 const sheet = $('#sheet');
 let sheetFrom = null;
 function openSheet(o) {
@@ -3501,11 +3511,11 @@ function openSheet(o) {
 function closeSheet() { sheet.hidden = true; if (sheetFrom && sheetFrom.focus && document.contains(sheetFrom)) sheetFrom.focus({ preventScroll: true }); }
 sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
-const IOS_STEPS = (k) => [`เปิดหน้า${APPS[k].short}บนเว็บไซต์ของวิทยาลัยด้วย Safari`, 'แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก เพิ่มไปยังหน้าจอโฮม แล้วแตะ เพิ่ม', k === 'seller' ? 'เปิดจากไอคอน แล้วเข้าสู่ระบบด้วยบัญชีร้าน' : 'เปิดจากไอคอน แล้วเข้าสู่ระบบด้วยบัญชีที่สมัครบนเว็บไซต์นี้'];
+const IOS_STEPS = () => ['เปิดหน้าแอปข้าวอร่อยบนเว็บไซต์ของวิทยาลัยด้วย Safari', 'แตะปุ่มแชร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก เพิ่มไปยังหน้าจอโฮม แล้วแตะ เพิ่ม', 'เปิดจากไอคอน แล้วเข้าสู่ระบบ'];
 const sheetIOS = (k, fromApk) => openSheet({ t: `ติดตั้ง${APPS[k].short}บน iPhone และ iPad`, p: (fromApk ? 'iPhone ติดตั้งไฟล์ .apk ไม่ได้ ' : '') + 'iPhone และ iPad ติดตั้งแอปจากเว็บไซต์ได้ แอปเปิดเต็มจอและมีไอคอนบนหน้าจอโฮมเหมือนแอปทั่วไป', steps: IOS_STEPS(k), acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }] });
-const sheetPC = (k) => openSheet({ t: `${APPS[k].short}บนคอมพิวเตอร์`, p: 'เปิดหน้าแอปบนเว็บไซต์ของวิทยาลัยด้วย Chrome หรือ Edge แล้วกดไอคอน ติดตั้ง ที่ปลายช่องที่อยู่ แอปจะเปิดเป็นหน้าต่างของตัวเอง', steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }, { l: 'ดาวน์โหลดแอปไฟล์เดียว (.html)', fn: (b) => downloadOfflineApp(k, b), keep: true }] });
-const sheetInstall = (k) => openSheet({ t: `กำลังดาวน์โหลด ${APPS[k].file}`, p: 'เมื่อดาวน์โหลดเสร็จ ทำตามนี้เพื่อติดตั้ง', steps: ['เปิดไฟล์จากแถบแจ้งเตือน หรือแอปไฟล์ของเครื่อง', 'ถ้าเครื่องถาม ให้อนุญาต ติดตั้งแอปที่ไม่รู้จัก สำหรับเบราว์เซอร์ที่ใช้ดาวน์โหลด', 'กด ติดตั้ง แล้วเปิดแอป', k === 'food' ? 'ที่หน้าเข้าสู่ระบบ แตะ นักศึกษา แม่ค้า หรือแอดมิน เพื่อเข้าทดลองในบทบาทนั้น' : k === 'seller' ? 'เข้าสู่ระบบด้วยบัญชีร้านที่ผู้ดูแลระบบสร้างให้' : 'เข้าสู่ระบบด้วยบัญชีที่สมัครบนเว็บไซต์นี้'] });
-const sheetNoApk = (k) => openSheet({ t: `ยังไม่มีไฟล์ ${APPS[k].file} บนลิงก์นี้`, p: `ไฟล์ .apk จะอยู่ที่ downloads/${APPS[k].file} บนเว็บไซต์ของวิทยาลัย หลังผู้ดูแลระบบสร้างไฟล์และอัปโหลด ระหว่างนี้ลอง${APPS[k].short}ตัวเดียวกันในเบราว์เซอร์ได้เลย`, steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }, { l: 'ดาวน์โหลดแอปไฟล์เดียว (.html)', fn: (b) => downloadOfflineApp(k, b), keep: true }] });
+const sheetPC = (k) => openSheet({ t: `${APPS[k].short}บนคอมพิวเตอร์`, p: 'เปิดหน้าแอปบนเว็บไซต์ของวิทยาลัยด้วย Chrome หรือ Edge แล้วกดไอคอน ติดตั้ง ที่ปลายช่องที่อยู่ แอปจะเปิดเป็นหน้าต่างของตัวเอง', steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }] });
+const sheetInstall = (k) => openSheet({ t: `กำลังดาวน์โหลด ${APPS[k].file}`, p: 'เมื่อดาวน์โหลดเสร็จ ทำตามนี้เพื่อติดตั้ง', steps: ['เปิดไฟล์จากแถบแจ้งเตือน หรือแอปไฟล์ของเครื่อง', 'ถ้าเครื่องถาม ให้อนุญาต ติดตั้งแอปที่ไม่รู้จัก สำหรับเบราว์เซอร์ที่ใช้ดาวน์โหลด', 'กด ติดตั้ง แล้วเปิดแอป', 'ที่หน้าเข้าสู่ระบบ แตะ นักศึกษา แม่ค้า หรือแอดมิน เพื่อทดลองในบทบาทนั้น'] });
+const sheetNoApk = (k) => openSheet({ t: `ยังไม่มีไฟล์ ${APPS[k].file} บนลิงก์นี้`, p: `ไฟล์ .apk จะอยู่ที่ downloads/${APPS[k].file} บนเว็บไซต์ของวิทยาลัย หลังผู้ดูแลระบบสร้างไฟล์และอัปโหลด ระหว่างนี้ลอง${APPS[k].short}ตัวเดียวกันในเบราว์เซอร์ได้เลย`, steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }] });
 const logDl = (what) => { const u = me(); log(u ? u.id : 'system', 'download', 'ดาวน์โหลด' + what, OS); saveDB(); };
 function downloadApk(k) { const a = document.createElement('a'); a.href = APPS[k].apk; a.download = APPS[k].file; if (/^https?:/.test(APPS[k].apk)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); logDl(`ไฟล์ .apk ${APPS[k].short}`); setTimeout(() => sheetInstall(k), 600); }
 async function fetchApp(k) { const r = await fetch(APPS[k].path + 'index.html', { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); const t = await r.text(); if (!t.includes(`APP_KIND = '${k}'`)) throw new Error('content'); return t; }
@@ -3519,7 +3529,6 @@ async function downloadOfflineApp(k, btn) {
   else if (res === 'declined') toast('ยกเลิกการบันทึกไฟล์แล้ว', 'info');
 }
 function apkClick(k, btn) {
-  if (OS === 'ios' && k === 'food') { openSheet({ t: 'แอปทดลองระบบมีเฉพาะ Android', p: 'iPhone และ iPad ติดตั้งไฟล์ .apk ไม่ได้ ใช้โทรศัพท์ Android เพื่อทดลองแอป Food หรือลองแอปข้าวอร่อยในเบราว์เซอร์แทน', steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview('customer') }] }); return; }
   if (OS === 'ios') { sheetIOS(k, true); return; }
   if (live[k]) { downloadApk(k); return; }
   if (btn && btn.classList.contains('ab')) { abBusy(btn, true, 'กำลังตรวจไฟล์…'); setTimeout(() => { abBusy(btn, false); sheetNoApk(k); }, 600); } else sheetNoApk(k);
@@ -3536,10 +3545,10 @@ document.addEventListener('click', (e) => {
   else go('home', 'try');
 });
 $('#dlMain').addEventListener('click', (e) => { e.stopPropagation(); const b = e.currentTarget; if (OS === 'android') apkClick('customer', b); else if (OS === 'ios') sheetIOS('customer', false); else sheetPC('customer'); });
-$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>แยกเป็นสองแอป: แอปข้าวอร่อยสำหรับสั่งอาหาร และแอปร้านค้าสำหรับพ่อค้าแม่ค้า</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
+$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>เหลือแอปเดียว: แอปข้าวอร่อยตัวเดียวกับไฟล์ khaoaroi-food.apk ใช้ได้ทั้งนักศึกษา แม่ค้า และแอดมิน ลองแอปจริงในเบราว์เซอร์ได้ทุกบทบาท</li><li>โทรศัพท์ 3 มิติบนเว็บไซต์แสดงหน้าจอจริงของแอป</li><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
 async function probe() {
   const hosted = /^https?:$/.test(location.protocol) && !INSIDE_CLAUDE;
-  for (const k of ['customer', 'seller', 'food']) {
+  for (const k of ['customer']) {
     if (/^https:\/\/github\.com\//.test(APPS[k].apk)) live[k] = { size: 0, date: '' };
     else if (hosted) try {
       const r = await fetch(APPS[k].apk, { method: 'HEAD', cache: 'no-store' });
@@ -3554,13 +3563,13 @@ async function probe() {
     if (/^https?:/.test(url) && !INSIDE_CLAUDE) { $('#qrImg').innerHTML = qrSvg(url + '#download'); $('#qrUrl').textContent = url; $('#qrbox').hidden = false; }
   }
 }
-const SHOTS = [['home', 'หน้าหลัก'], ['shop', 'หน้าร้าน'], ['pay', 'ชำระเงิน'], ['ready', 'รับอาหาร'], ['s-store', 'แอปร้านค้า'], ['s-stock', 'ของในร้าน']];
+const SHOTS = [['home', 'หน้าแรก'], ['shop', 'หน้าร้าน'], ['pay', 'โอนเงิน'], ['ready', 'รับอาหาร'], ['s-store', 'ร้านของฉัน'], ['s-menu', 'เมนูและสต็อก']];
 function initDownload() {
   const lbl = OS === 'android' ? 'ดาวน์โหลดสำหรับ Android' : OS === 'ios' ? 'ติดตั้งบน iPhone' : 'ติดตั้งบนคอมพิวเตอร์';
   const l = $('#dlMain .lb'); if (l) l.textContent = lbl;
   $('#shots').innerHTML = SHOTS.map(([v, t]) => `<div class="shot" role="button" tabindex="0" data-shot="${v}" aria-label="ดูหน้าจอ${t}"><div class="in" inert data-pv="${v}"></div><span>${t}</span></div>`).join('');
   $('#shots').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-shot]')) { e.preventDefault(); e.target.click(); } });
-  $('#shots').addEventListener('click', (e) => { const b = e.target.closest('[data-shot]'); if (!b) return; const v = b.dataset.shot, seller = v.startsWith('s-'), list = seller ? TOPICS_S : TOPICS_C; GK = seller ? 's' : 'c'; selB = Math.max(0, list.findIndex((t) => t.v === v)); renderTopics(); paintB(); go('home', 'try'); });
+  $('#shots').addEventListener('click', (e) => { const b = e.target.closest('[data-shot]'); if (!b) return; const v = b.dataset.shot, g = v.startsWith('s-') ? 's' : v === 'admin' ? 'a' : 'c', list = g === 's' ? TOPICS_S : g === 'a' ? TOPICS_A : TOPICS_C; GK = g; selB = Math.max(0, list.findIndex((t) => t.v === v)); renderTopics(); paintB(); go('home', 'try'); });
 }
 
 /* หน้าต่างแอปตัวอย่าง: เปิดแอปจริงทั้งสองตัวบนเว็บไซต์ ใช้ข้อมูลชุดเดียวกัน */
@@ -3568,22 +3577,32 @@ let AOV = null;
 window.__srtcSave = (n, d, m) => saveFile(n, d, m);
 window.__srtcClose = () => closeAppPreview();
 window.__srtcGo = (h) => { closeAppPreview(); go(h === 'signup' || h === 'signin' ? 'home' : h); };
+/* แอปจริงตัวเดียวกับไฟล์ .apk เปิดในกรอบโทรศัพท์ ใช้ข้อมูลตัวอย่างในเบราว์เซอร์นี้
+   route เช่น 's:seller/menu' = เข้าในบทบาทแม่ค้า แล้วไปหน้าเมนู ไม่ระบุ = เริ่มที่หน้าเข้าสู่ระบบของแอป */
+const ROLE_UID = { c: '1', s: '2', a: '3' };
+const ROLE_HOME = { c: 'shops', s: 'seller/orders', a: 'admin' };
 function openAppPreview(k = 'customer', route = '') {
   closeAppPreview(); closePM(); closeMM(); closeSheet(); if (typeof closeDrawer === 'function') closeDrawer();
-  const wide = innerWidth >= 1000, mode = wide && !route ? 'both' : k;
-  const ov = document.createElement('div'); ov.className = 'aov'; ov.id = 'aov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'แอปตัวอย่าง');
-  const dev = (x) => `<figure class="aov-dev" data-k="${x}"><div class="aov-scr"><iframe title="${APPS[x].name}" data-src="${APPS[x].path}index.html${x === k && route ? '#' + route : ''}"></iframe></div><figcaption>${APPS[x].name}</figcaption></figure>`;
-  ov.innerHTML = `<div class="aov-bar"><div class="aov-seg" role="tablist" aria-label="เลือกแอป"><button type="button" role="tab" data-ak="customer">แอปข้าวอร่อย</button><button type="button" role="tab" data-ak="seller">แอปร้านค้า</button>${wide ? '<button type="button" role="tab" data-ak="both">ทั้งสองแอป</button>' : ''}</div><button type="button" class="x" data-x aria-label="ปิดแอปตัวอย่าง">${si('x')}</button></div><div class="aov-stage" data-mode="${mode}">${dev('customer')}${dev('seller')}</div><p class="aov-note">แอปตัวอย่างใช้ข้อมูลชุดเดียวกับเว็บไซต์ในเบราว์เซอร์นี้ ${wide ? 'เปิดคู่กันแล้วลองส่งอัปเดตจากแอปร้านค้า แอปข้าวอร่อยจะเด้งแจ้งทันที' : 'สลับแอปได้ที่แถบด้านบน'}</p>`;
+  let [role, path] = String(route || '').split(':');
+  if (!ROLE_UID[role]) { role = k === 'seller' ? 's' : ''; path = ''; }
+  if (role && !path) path = ROLE_HOME[role];
+  const ov = document.createElement('div'); ov.className = 'aov'; ov.id = 'aov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'แอปข้าวอร่อย');
+  ov.innerHTML = `<div class="aov-bar"><div class="aov-seg" role="tablist" aria-label="เข้าในบทบาท"><button type="button" role="tab" data-ar="">เข้าสู่ระบบ</button><button type="button" role="tab" data-ar="c">นักศึกษา</button><button type="button" role="tab" data-ar="s">แม่ค้า</button><button type="button" role="tab" data-ar="a">แอดมิน</button></div><button type="button" class="x" data-x aria-label="ปิดแอป">${si('x')}</button></div><div class="aov-stage"><figure class="aov-dev"><div class="aov-scr"><iframe title="${KAPP.name}"></iframe></div><figcaption>แอปเดียวกับไฟล์ ${KAPP.file} ข้อมูลตัวอย่างเก็บในเบราว์เซอร์นี้</figcaption></figure></div>`;
   document.body.appendChild(ov); document.documentElement.classList.add('aov-on'); stopStory();
-  const setMode = (m) => {
-    $('.aov-stage', ov).dataset.mode = m;
-    $$('[data-ak]', ov).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.ak === m)));
-    $$('.aov-dev', ov).forEach((d) => { const f = $('iframe', d); if ((m === 'both' || d.dataset.k === m) && !f.src) f.src = f.dataset.src; });
+  const fr = $('iframe', ov);
+  const load = (rl, p) => {
+    $$('[data-ar]', ov).forEach((b) => b.setAttribute('aria-selected', String(b.dataset.ar === rl)));
+    try { if (rl) sessionStorage.setItem('srtc_mock_uid', ROLE_UID[rl]); else sessionStorage.removeItem('srtc_mock_uid'); } catch (err) { /* เบราว์เซอร์ไม่ให้เก็บข้อมูล: เริ่มที่หน้าเข้าสู่ระบบ */ }
+    fr.onload = () => {
+      if (!rl || !p) return;
+      setTimeout(() => { try { const w = fr.contentWindow, base = new URL('./', w.location.href).pathname; w.history.pushState(null, '', base + p); w.dispatchEvent(new PopStateEvent('popstate')); } catch (err) { /* เปิดหน้าแรกของแอปไว้ */ } }, 450);
+    };
+    fr.src = KAPP.path + 'index.html';
   };
-  setMode(mode);
-  ov.addEventListener('click', (e) => { const b = e.target.closest('[data-ak]'); if (b) { setMode(b.dataset.ak); return; } if (e.target.closest('[data-x]') || e.target === ov) closeAppPreview(); });
+  load(role, path);
+  ov.addEventListener('click', (e) => { const b = e.target.closest('[data-ar]'); if (b) { load(b.dataset.ar, ROLE_HOME[b.dataset.ar] || ''); return; } if (e.target.closest('[data-x]') || e.target === ov) closeAppPreview(); });
   AOV = ov; $('[data-x]', ov).focus();
-  const u = me(); log(u ? u.id : 'system', 'download', `เปิด${APPS[k].short}ตัวอย่างบนเว็บไซต์`, OS); saveDB();
+  const u = me(); log(u ? u.id : 'system', 'download', 'เปิดแอปข้าวอร่อยตัวอย่างบนเว็บไซต์', OS); saveDB();
 }
 function closeAppPreview() {
   if (!AOV) return; AOV.remove(); AOV = null; document.documentElement.classList.remove('aov-on');
