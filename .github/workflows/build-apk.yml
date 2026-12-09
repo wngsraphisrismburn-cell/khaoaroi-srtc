@@ -1,4 +1,4 @@
-# สร้างไฟล์ .apk ของแอปข้าวอร่อย (ลูกค้า) และแอปร้านค้า บนเครื่องของ GitHub
+# สร้างไฟล์ .apk ของแอป srtc Food บนเครื่องของ GitHub (เว็บไซต์ให้ดาวน์โหลดแอปนี้แอปเดียว)
 # กดรันเองได้ที่แท็บ Actions > Build APKs > Run workflow หรือรันเองอัตโนมัติเมื่อ push แท็ก เช่น v2.0.0
 name: Build APKs
 
@@ -34,19 +34,17 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/srtc.jks"
           echo "SRTC_KEYSTORE=$RUNNER_TEMP/srtc.jks" >> "$GITHUB_ENV"
 
-      - name: Build both apps
+      - name: Build srtc Food
         working-directory: android
         env:
           SRTC_KEYSTORE_PASSWORD: ${{ secrets.SRTC_KEYSTORE_PASSWORD }}
           SRTC_KEY_ALIAS: ${{ secrets.SRTC_KEY_ALIAS }}
           SRTC_KEY_PASSWORD: ${{ secrets.SRTC_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleCustomerRelease assembleSellerRelease assembleFoodRelease
+        run: gradle --no-daemon assembleFoodRelease
 
       - name: Collect APK files
         run: |
           mkdir -p out web/downloads
-          cp android/app/build/outputs/apk/customer/release/app-customer-release.apk out/khaoaroi-srtc.apk
-          cp android/app/build/outputs/apk/seller/release/app-seller-release.apk out/khaoaroi-seller.apk
           cp android/app/build/outputs/apk/food/release/app-food-release.apk out/khaoaroi-food.apk
           cp out/*.apk web/downloads/
           ls -l out
@@ -69,5 +67,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('apk-{0}', github.run_number) }}
-          name: แอปข้าวอร่อย SRTC (apk)
+          name: ${{ startsWith(github.ref, 'refs/tags/') && format('srtc Food {0}', github.ref_name) || 'srtc Food (apk)' }}
+          make_latest: true
           files: out/*.apk

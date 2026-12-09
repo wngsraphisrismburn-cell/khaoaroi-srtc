@@ -1063,6 +1063,12 @@ html.aov-on,html.aov-on body{overflow:hidden}
 .aov-seg button[data-ar=""]{font-size:13px}
 @media(max-width:600px){.aov-bar{padding-right:52px}.aov-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.aov-seg button{padding:0 10px;font-size:13px;white-space:nowrap}}
 
+.dlink{display:flex;gap:20px;align-items:center;margin:22px auto 0;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--bg3);max-width:640px}
+.dlink .q{width:124px;height:124px;border-radius:10px;overflow:hidden;flex:none;background:#fff;padding:6px}.dlink .q svg{width:100%;height:100%;display:block}
+.dlink b{font-weight:600}.dlink p{font-size:14px;color:var(--mut);margin:4px 0 8px}.dlink .mono{display:block;font-size:12.5px;color:var(--dim);overflow-wrap:anywhere}
+.dl-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (max-width:560px){.dlink{flex-direction:column;align-items:flex-start}}
+
 /* ===================================================================
    แอปข้าวอร่อย SRTC และแอปร้านค้า (ทุกกฎอยู่ใต้ .kx จึงไม่ชนกับหน้าเว็บ)
    แนวทาง: แอปสั่งอาหารแบบ Grab Food (ค้นหาเด่น หมวดเป็นไทล์ แถบเลื่อนแนวนอน
@@ -1704,6 +1710,13 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
         <div class="ac-foot"><small data-apkmeta="customer">เวอร์ชัน 2.2.0</small><button type="button" class="ac-try" data-open="customer">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
       </article>
     </div>
+    <div class="dlink rv" id="dlBox">
+      <div class="q" id="dlQr" aria-hidden="true"></div>
+      <div class="dl-t"><b>ลิงก์ดาวน์โหลด srtc Food โดยตรง</b><p>ไฟล์ khaoaroi-food.apk เวอร์ชัน 2.2.0 เปิดลิงก์นี้บนมือถือ Android หรือสแกน QR แล้วกดติดตั้ง</p>
+        <span class="mono" id="dlUrl"></span>
+        <div class="dl-b"><a class="ab wh" id="dlLink" href="#" target="_blank" rel="noopener" download="khaoaroi-food.apk">ดาวน์โหลด .apk</a><button type="button" class="ab ol" id="dlCopy">คัดลอกลิงก์</button></div>
+      </div>
+    </div>
     <div class="qrbox rv" id="qrbox" hidden><div class="q" id="qrImg"></div><div><b>สแกนเพื่อเปิดบนมือถือ</b><p>เปิดหน้านี้บนโทรศัพท์ แล้วเลือกดาวน์โหลดหรือติดตั้งได้ทันที</p><span class="mono" id="qrUrl"></span></div></div>
     <div class="stats rv" id="stats">
       <div><b><span data-n="3">0</span><i>บทบาท</i></b><small>นักศึกษา แม่ค้า และผู้ดูแลระบบ ในแอปเดียว</small></div>
@@ -1836,7 +1849,7 @@ const APP_KIND = 'web';
 const SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 /* ---------- 0. ตัวช่วย ---------- */
-const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.2.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
+const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', apkFoodV: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/download/v2.2.0/khaoaroi-food.apk', version: '2.2.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
 const KIND = typeof APP_KIND === 'string' ? APP_KIND : 'web';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3518,7 +3531,7 @@ const sheetPC = (k) => openSheet({ t: `${APPS[k].short}บนคอมพิว�
 const sheetInstall = (k) => openSheet({ t: `กำลังดาวน์โหลด ${APPS[k].file}`, p: 'เมื่อดาวน์โหลดเสร็จ ทำตามนี้เพื่อติดตั้ง', steps: ['เปิดไฟล์จากแถบแจ้งเตือน หรือแอปไฟล์ของเครื่อง', 'ถ้าเครื่องถาม ให้อนุญาต ติดตั้งแอปที่ไม่รู้จัก สำหรับเบราว์เซอร์ที่ใช้ดาวน์โหลด', 'กด ติดตั้ง แล้วเปิดแอป', 'ที่หน้าเข้าสู่ระบบ แตะ นักศึกษา แม่ค้า หรือแอดมิน เพื่อทดลองในบทบาทนั้น'] });
 const sheetNoApk = (k) => openSheet({ t: `ยังไม่มีไฟล์ ${APPS[k].file} บนลิงก์นี้`, p: `ไฟล์ .apk จะอยู่ที่ downloads/${APPS[k].file} บนเว็บไซต์ของวิทยาลัย หลังผู้ดูแลระบบสร้างไฟล์และอัปโหลด ระหว่างนี้ลอง${APPS[k].short}ตัวเดียวกันในเบราว์เซอร์ได้เลย`, steps: [], acts: [{ l: 'ลองแอปในเบราว์เซอร์', fn: () => openAppPreview(k) }] });
 const logDl = (what) => { const u = me(); log(u ? u.id : 'system', 'download', 'ดาวน์โหลด' + what, OS); saveDB(); };
-function downloadApk(k) { const a = document.createElement('a'); a.href = APPS[k].apk; a.download = APPS[k].file; if (/^https?:/.test(APPS[k].apk)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); logDl(`ไฟล์ .apk ${APPS[k].short}`); setTimeout(() => sheetInstall(k), 600); }
+function downloadApk(k) { if (INSIDE_CLAUDE) { window.open(APPS[k].apk, '_blank', 'noopener'); logDl(`ไฟล์ .apk ${APPS[k].short}`); return; } const a = document.createElement('a'); a.href = APPS[k].apk; a.download = APPS[k].file; if (/^https?:/.test(APPS[k].apk)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.appendChild(a); a.click(); a.remove(); logDl(`ไฟล์ .apk ${APPS[k].short}`); setTimeout(() => sheetInstall(k), 600); }
 async function fetchApp(k) { const r = await fetch(APPS[k].path + 'index.html', { cache: 'no-store' }); if (!r.ok) throw new Error('fetch'); const t = await r.text(); if (!t.includes(`APP_KIND = '${k}'`)) throw new Error('content'); return t; }
 async function downloadOfflineApp(k, btn) {
   const isAb = btn && btn.classList.contains('ab'), prev = btn ? btn.textContent : '';
@@ -3546,7 +3559,7 @@ document.addEventListener('click', (e) => {
   else go('home', 'try');
 });
 $('#dlMain').addEventListener('click', (e) => { e.stopPropagation(); const b = e.currentTarget; if (OS === 'android') apkClick('customer', b); else if (OS === 'ios') sheetIOS('customer', false); else sheetPC('customer'); });
-$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>แอปชื่อใหม่ srtc Food: ไอคอนใหม่ หน้าโหลดหลังเข้าสู่ระบบ หน้าแรกแบบไอซิ่งม่วง ภาพอาหารจริง ตะกร้าเป็นหน้าเต็ม และหน้าติดตามคำสั่งซื้อแบบไทม์ไลน์ ยังเป็นการสั่งจองล่วงหน้าและรับเองที่ร้านเหมือนเดิม</li><li>เหลือแอปเดียว: แอปข้าวอร่อยตัวเดียวกับไฟล์ khaoaroi-food.apk ใช้ได้ทั้งนักศึกษา แม่ค้า และแอดมิน ลองแอปจริงในเบราว์เซอร์ได้ทุกบทบาท</li><li>โทรศัพท์ 3 มิติบนเว็บไซต์แสดงหน้าจอจริงของแอป</li><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
+$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>แอปชื่อใหม่ srtc Food: ไอคอนใหม่ หน้าโหลดหลังเข้าสู่ระบบ หน้าแรกแบบไอซิ่งม่วง ภาพอาหารจริง ตะกร้าเป็นหน้าเต็ม และหน้าติดตามคำสั่งซื้อแบบไทม์ไลน์ ยังเป็นการสั่งจองล่วงหน้าและรับเองที่ร้านเหมือนเดิม</li><li>ลิงก์ดาวน์โหลดโดยตรง: ไฟล์ khaoaroi-food.apk ตัวใหม่ คัดลอกลิงก์หรือสแกน QR เพื่อโหลดลงมือถือได้ทันที แอปเดิม (khaoaroi-srtc.apk และ khaoaroi-seller.apk) ไม่มีให้ดาวน์โหลดแล้ว</li><li>เหลือแอปเดียว: แอปข้าวอร่อยตัวเดียวกับไฟล์ khaoaroi-food.apk ใช้ได้ทั้งนักศึกษา แม่ค้า และแอดมิน ลองแอปจริงในเบราว์เซอร์ได้ทุกบทบาท</li><li>โทรศัพท์ 3 มิติบนเว็บไซต์แสดงหน้าจอจริงของแอป</li><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
 async function probe() {
   const hosted = /^https?:$/.test(location.protocol) && !INSIDE_CLAUDE;
   for (const k of ['customer']) {
@@ -3559,12 +3572,16 @@ async function probe() {
     const meta = $(`[data-apkmeta="${k}"]`);
     if (meta) meta.textContent = live[k] ? `เวอร์ชัน ${CONFIG.version}${live[k].size ? ' · ' + (live[k].size / 1048576).toFixed(1) + ' MB' : ''}${live[k].date ? ' · อัปเดต ' + live[k].date : ''}` : `เวอร์ชัน ${CONFIG.version} · ไฟล์ .apk จะอยู่บนเว็บไซต์ของวิทยาลัย`;
   }
+  const dl = $('#dlLink');
+  if (dl) { dl.href = CONFIG.apkFood; $('#dlUrl').textContent = CONFIG.apkFood; $('#dlQr').innerHTML = qrSvg(CONFIG.apkFood); }
   if (OS === 'web' && innerWidth >= 900) {
     const url = location.href.split('#')[0];
     if (/^https?:/.test(url) && !INSIDE_CLAUDE) { $('#qrImg').innerHTML = qrSvg(url + '#download'); $('#qrUrl').textContent = url; $('#qrbox').hidden = false; }
   }
 }
 const SHOTS = [['home', 'หน้าแรก'], ['shop', 'หน้าร้าน'], ['pay', 'โอนเงิน'], ['ready', 'รับอาหาร'], ['s-store', 'ร้านของฉัน'], ['s-menu', 'เมนูและสต็อก']];
+$('#dlCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(CONFIG.apkFood); toast('คัดลอกลิงก์ดาวน์โหลดแล้ว', 'ok'); } catch (err) { toast(CONFIG.apkFood, 'info'); } });
+$('#dlLink').addEventListener('click', () => logDl('ไฟล์ .apk ' + KAPP.short + ' (ลิงก์ตรง)'));
 function initDownload() {
   const lbl = OS === 'android' ? 'ดาวน์โหลดสำหรับ Android' : OS === 'ios' ? 'ติดตั้งบน iPhone' : 'ติดตั้งบนคอมพิวเตอร์';
   const l = $('#dlMain .lb'); if (l) l.textContent = lbl;
