@@ -2,29 +2,48 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <title>ข้าวอร่อย SRTC</title>
+  <title>srtc Food</title>
   <base href="./">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="สั่งจองอาหารล่วงหน้า โรงอาหารวิทยาลัยเทคนิคสุราษฎร์ธานี รับเองที่ร้าน ไม่ต้องรอคิว">
-  <meta name="theme-color" content="#381a5a">
+  <meta name="description" content="srtc Food สั่งจองอาหารและขนมล่วงหน้า โรงอาหารวิทยาลัยเทคนิคสุราษฎร์ธานี รับเองที่ร้าน ไม่ต้องรอคิว">
+  <meta name="theme-color" content="#f7f9fb">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="format-detection" content="telephone=no">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Mitr:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles-J2MOQOIC.css"></head>
+  <link rel="preload" href="fonts/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89U.woff2" as="font" type="font/woff2" crossorigin="">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <style>
+    /* หน้าโหลดก่อนแอปพร้อม: ลายเดียวกับหน้าโหลดหลังเข้าสู่ระบบ (WelcomeSplashComponent) */
+    .boot-splash { position: fixed; inset: 0; z-index: 3000; overflow: hidden; transition: opacity .3s ease; background: linear-gradient(180deg, #8a50fd 0%, #7f4af6 55%, #6b41e6 100%); color: #fff; font-family: 'IBM Plex Sans Thai Looped', system-ui, sans-serif; }
+    .b-icing { position: absolute; inset: 0 0 auto; height: 32.3%; background: #f7f9fb; }
+    .b-band { position: absolute; left: 0; right: 0; top: 25%; height: 26%; }
+    .b-band i { position: absolute; height: 5.6px; border-radius: 3px; }
+    .b-drip { position: absolute; left: 0; top: 32.3%; display: block; overflow: visible; }
+    .b-brand { position: absolute; left: 0; right: 0; top: 50.2%; display: grid; justify-items: center; }
+    .b-wm { display: flex; gap: .24em; font: 700 min(72px, 17vw)/1 'Fredoka', system-ui, sans-serif; letter-spacing: .01em; }
+    .b-wm .s { color: #a6a6a6; text-shadow: -.045em -.03em 0 #221d36; }
+    .b-wm .f { color: #e2a9f1; text-shadow: .05em .025em 0 #ffd21f; }
+    .b-bar { width: 59%; height: 7px; margin-top: 3.4vh; border-radius: 99px; background: rgba(52, 20, 150, .22); }
+    .b-load { position: absolute; left: 0; right: 0; top: 77.4%; display: grid; justify-items: center; gap: 2.6vh; font: 500 18px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .b-spin { position: relative; width: 36px; height: 36px; animation: bturn 1s steps(8) infinite; }
+    .b-spin i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff; }
+    .boot-splash.done { opacity: 0; pointer-events: none; }
+    @keyframes bturn { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .b-spin { animation: none; } }
+  </style>
+<link rel="stylesheet" href="styles-UPFLQZ6A.css"></head>
 <body>
-  <app-root>
-    <div class="boot-splash">
-      <div class="boot-logo">
-        <svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#5f2f8a"/><path d="M14 32h36a18 18 0 0 1-36 0z" fill="#fff"/><path d="M24 16c2 3-2 5 0 8M32 14c2 3-2 5 0 8M40 16c2 3-2 5 0 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-      </div>
-      <p>ข้าวอร่อย SRTC</p>
-      <span class="boot-dots"><i></i><i></i><i></i></span>
-    </div>
-  </app-root>
-  <noscript>กรุณาเปิดใช้งาน JavaScript เพื่อใช้งานระบบสั่งจองอาหาร</noscript>
-<link rel="modulepreload" href="chunk-QWZ44PK4.js"><link rel="modulepreload" href="chunk-L2G57KUO.js"><link rel="modulepreload" href="chunk-3UPEPHWI.js"><link rel="modulepreload" href="chunk-PZ2HIGIT.js"><link rel="modulepreload" href="chunk-2XPD3HJ3.js"><link rel="modulepreload" href="chunk-DRSQDDE5.js"><link rel="modulepreload" href="chunk-KJBW6MZW.js"><link rel="modulepreload" href="chunk-JTVB4S45.js"><script src="polyfills-5CFQRCPP.js" type="module"></script><script src="main-BFSODSXC.js" type="module"></script></body>
+  <app-root></app-root>
+  <!-- หน้าโหลดตอนเปิดแอป: อยู่นอก app-root จึงค้างไว้ได้จนหน้าแรกพร้อม แล้ว AppComponent ค่อยจางออก -->
+  <div id="boot" class="boot-splash" role="status">
+      <div class="b-icing"><div class="b-band" aria-hidden="true"><i style="left:32.6%;top:12%;width:17.2px;background:#ff66c4;transform:translate(-50%,-50%) rotate(39deg)"></i><i style="left:61.2%;top:14%;width:18.8px;background:#ffde59;transform:translate(-50%,-50%) rotate(-18deg)"></i><i style="left:74.0%;top:19%;width:16.2px;background:#ff751f;transform:translate(-50%,-50%) rotate(34deg)"></i><i style="left:47.8%;top:19%;width:15.6px;background:#ff751f;transform:translate(-50%,-50%) rotate(8deg)"></i><i style="left:12.0%;top:25%;width:17.0px;background:#5ce1e6;transform:translate(-50%,-50%) rotate(-30deg)"></i><i style="left:85.0%;top:30%;width:18.4px;background:#ffde59;transform:translate(-50%,-50%) rotate(44deg)"></i><i style="left:21.5%;top:42%;width:15.5px;background:#ff751f;transform:translate(-50%,-50%) rotate(-32deg)"></i><i style="left:40.3%;top:66%;width:19.7px;background:#5ce1e6;transform:translate(-50%,-50%) rotate(32deg)"></i><i style="left:53.6%;top:65%;width:18.6px;background:#ff66c4;transform:translate(-50%,-50%) rotate(-23deg)"></i><i style="left:63.0%;top:72%;width:20.0px;background:#5ce1e6;transform:translate(-50%,-50%) rotate(39deg)"></i><i style="left:74.3%;top:73%;width:18.1px;background:#ff66c4;transform:translate(-50%,-50%) rotate(35deg)"></i><i style="left:28.7%;top:77%;width:15.8px;background:#ffde59;transform:translate(-50%,-50%) rotate(-24deg)"></i><i style="left:84.8%;top:82%;width:14.7px;background:#5ce1e6;transform:translate(-50%,-50%) rotate(48deg)"></i><i style="left:16.6%;top:92%;width:19.4px;background:#ff66c4;transform:translate(-50%,-50%) rotate(-63deg)"></i><i style="left:94.8%;top:88%;width:14.9px;background:#ff751f;transform:translate(-50%,-50%) rotate(45deg)"></i><i style="left:6.6%;top:87%;width:14.8px;background:#ffde59;transform:translate(-50%,-50%) rotate(25deg)"></i></div></div>
+      <svg class="b-drip" width="100%" height="120" aria-hidden="true"><defs><path id="bf" d="M-23.5 125.5A19.86 19.86 0 0 0 16.2 125.5C16.2 90.3 33.4 90.3 33.4 55.1A6.32 6.32 0 0 1 46.0 55.1C46.0 68.2 46.9 68.2 46.9 81.2A14.44 14.44 0 0 0 75.8 81.2C75.8 58.7 76.7 58.7 76.7 36.1A10.83 10.83 0 0 1 98.4 36.1C98.4 76.3 97.5 76.3 97.5 116.5A23.47 23.47 0 0 0 144.4 116.5C144.4 75.4 137.2 75.4 137.2 34.3A12.64 12.64 0 0 1 162.5 34.3C162.5 54.6 166.1 54.6 166.1 74.9A12.64 12.64 0 0 0 191.4 74.9C191.4 59.1 186.9 59.1 186.9 43.3A9.03 9.03 0 0 1 204.9 43.3C204.9 78.5 204.0 78.5 204.0 113.8A19.86 19.86 0 0 0 243.8 113.8C243.8 81.2 237.4 81.2 237.4 48.8A12.64 12.64 0 0 1 262.7 48.8C262.7 60.0 274.4 60.0 274.4 71.3A27.08 27.08 0 0 0 328.6 71.3C328.6 64.1 330.4 64.1 330.4 56.9A10.83 10.83 0 0 1 352.1 56.9C352.1 91.2 366.5 91.2 366.5 125.5A19.86 19.86 0 0 0 406.2 125.5C406.2 90.3 423.4 90.3 423.4 55.1A6.32 6.32 0 0 1 436.0 55.1C436.0 68.2 436.9 68.2 436.9 81.2A14.44 14.44 0 0 0 465.8 81.2L470 -20L-40 -20Z"/><path id="be" d="M-23.5 125.5A19.86 19.86 0 0 0 16.2 125.5C16.2 90.3 33.4 90.3 33.4 55.1A6.32 6.32 0 0 1 46.0 55.1C46.0 68.2 46.9 68.2 46.9 81.2A14.44 14.44 0 0 0 75.8 81.2C75.8 58.7 76.7 58.7 76.7 36.1A10.83 10.83 0 0 1 98.4 36.1C98.4 76.3 97.5 76.3 97.5 116.5A23.47 23.47 0 0 0 144.4 116.5C144.4 75.4 137.2 75.4 137.2 34.3A12.64 12.64 0 0 1 162.5 34.3C162.5 54.6 166.1 54.6 166.1 74.9A12.64 12.64 0 0 0 191.4 74.9C191.4 59.1 186.9 59.1 186.9 43.3A9.03 9.03 0 0 1 204.9 43.3C204.9 78.5 204.0 78.5 204.0 113.8A19.86 19.86 0 0 0 243.8 113.8C243.8 81.2 237.4 81.2 237.4 48.8A12.64 12.64 0 0 1 262.7 48.8C262.7 60.0 274.4 60.0 274.4 71.3A27.08 27.08 0 0 0 328.6 71.3C328.6 64.1 330.4 64.1 330.4 56.9A10.83 10.83 0 0 1 352.1 56.9C352.1 91.2 366.5 91.2 366.5 125.5A19.86 19.86 0 0 0 406.2 125.5C406.2 90.3 423.4 90.3 423.4 55.1A6.32 6.32 0 0 1 436.0 55.1C436.0 68.2 436.9 68.2 436.9 81.2A14.44 14.44 0 0 0 465.8 81.2" fill="none" stroke="#dcd8e3" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></defs><g fill="#f7f9fb"><g transform="translate(0 0) scale(1 0.7304)"><use href="#bf"/><use href="#be"/></g><g transform="translate(390 0) scale(1 0.7304)"><use href="#bf"/><use href="#be"/></g><g transform="translate(780 0) scale(1 0.7304)"><use href="#bf"/><use href="#be"/></g><g transform="translate(1170 0) scale(1 0.7304)"><use href="#bf"/><use href="#be"/></g><g transform="translate(1560 0) scale(1 0.7304)"><use href="#bf"/><use href="#be"/></g><g transform="translate(1950 0) scale(1 0.7304)"><use href="#bf"/><use href="#be"/></g></g><g fill="#f7f9fb" stroke="#dcd8e3" stroke-width=".8"><circle cx="254.6" cy="55.4" r="8.1"/><circle cx="342.2" cy="81.1" r="8.1"/><circle cx="296.1" cy="91.0" r="8.1"/><circle cx="61.4" cy="91.7" r="8.1"/><circle cx="174.2" cy="91.7" r="8.1"/><circle cx="21.7" cy="115.4" r="8.1"/><circle cx="371.9" cy="125.3" r="8.1"/><circle cx="644.6" cy="55.4" r="8.1"/><circle cx="732.2" cy="81.1" r="8.1"/><circle cx="686.1" cy="91.0" r="8.1"/><circle cx="451.4" cy="91.7" r="8.1"/><circle cx="564.2" cy="91.7" r="8.1"/><circle cx="411.7" cy="115.4" r="8.1"/><circle cx="761.9" cy="125.3" r="8.1"/><circle cx="1034.6" cy="55.4" r="8.1"/><circle cx="1122.2" cy="81.1" r="8.1"/><circle cx="1076.1" cy="91.0" r="8.1"/><circle cx="841.4" cy="91.7" r="8.1"/><circle cx="954.2" cy="91.7" r="8.1"/><circle cx="801.7" cy="115.4" r="8.1"/><circle cx="1151.9" cy="125.3" r="8.1"/><circle cx="1424.6" cy="55.4" r="8.1"/><circle cx="1512.2" cy="81.1" r="8.1"/><circle cx="1466.1" cy="91.0" r="8.1"/><circle cx="1231.4" cy="91.7" r="8.1"/><circle cx="1344.2" cy="91.7" r="8.1"/><circle cx="1191.7" cy="115.4" r="8.1"/><circle cx="1541.9" cy="125.3" r="8.1"/><circle cx="1814.6" cy="55.4" r="8.1"/><circle cx="1902.2" cy="81.1" r="8.1"/><circle cx="1856.1" cy="91.0" r="8.1"/><circle cx="1621.4" cy="91.7" r="8.1"/><circle cx="1734.2" cy="91.7" r="8.1"/><circle cx="1581.7" cy="115.4" r="8.1"/><circle cx="1931.9" cy="125.3" r="8.1"/><circle cx="2204.6" cy="55.4" r="8.1"/><circle cx="2292.2" cy="81.1" r="8.1"/><circle cx="2246.1" cy="91.0" r="8.1"/><circle cx="2011.4" cy="91.7" r="8.1"/><circle cx="2124.2" cy="91.7" r="8.1"/><circle cx="1971.7" cy="115.4" r="8.1"/><circle cx="2321.9" cy="125.3" r="8.1"/></g></svg>
+      <div class="b-brand"><span class="b-wm" role="img" aria-label="srtc Food"><span class="s">srtc</span><span class="f">Food</span></span><span class="b-bar"></span></div>
+      <div class="b-load"><span>Loading...</span><span class="b-spin" aria-hidden="true"><i style="transform:rotate(0deg) translateY(-13px);opacity:0.25"></i><i style="transform:rotate(45deg) translateY(-13px);opacity:0.35"></i><i style="transform:rotate(90deg) translateY(-13px);opacity:0.45"></i><i style="transform:rotate(135deg) translateY(-13px);opacity:0.55"></i><i style="transform:rotate(180deg) translateY(-13px);opacity:0.65"></i><i style="transform:rotate(225deg) translateY(-13px);opacity:0.75"></i><i style="transform:rotate(270deg) translateY(-13px);opacity:0.85"></i><i style="transform:rotate(315deg) translateY(-13px);opacity:0.95"></i></span></div>
+  </div>
+  <noscript>กรุณาเปิดใช้งาน JavaScript เพื่อใช้งาน srtc Food</noscript>
+<link rel="modulepreload" href="chunk-PZ2HIGIT.js"><link rel="modulepreload" href="chunk-B5DJHDLL.js"><link rel="modulepreload" href="chunk-EMBUWNFM.js"><link rel="modulepreload" href="chunk-BLOG4L5I.js"><link rel="modulepreload" href="chunk-MRYCU7NL.js"><link rel="modulepreload" href="chunk-MPRFGGUK.js"><link rel="modulepreload" href="chunk-OTMHF5CW.js"><link rel="modulepreload" href="chunk-UWUMEMGH.js"><link rel="modulepreload" href="chunk-ZBRGSUPP.js"><link rel="modulepreload" href="chunk-3FLU4SLF.js"><script src="polyfills-5CFQRCPP.js" type="module"></script><script src="main-K3M5WEMX.js" type="module"></script></body>
 </html>

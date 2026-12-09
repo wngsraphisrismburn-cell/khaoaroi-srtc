@@ -14,8 +14,8 @@ android {
         applicationId 'th.ac.srtc.khaoaroi'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '2.1.0'
+        versionCode 4
+        versionName '2.2.0'
     }
 
     flavorDimensions 'app'
@@ -29,7 +29,7 @@ android {
             dimension 'app'
             applicationIdSuffix '.seller'
         }
-        // แอปข้าวอร่อย Food (Angular) สำหรับทดลองระบบ ใช้ข้อมูลจำลองในเครื่อง ติดตั้งคู่กับสองแอปข้างบนได้
+        // แอป srtc Food (Angular) สำหรับทดลองระบบ ใช้ข้อมูลจำลองในเครื่อง ติดตั้งคู่กับสองแอปข้างบนได้
         food {
             dimension 'app'
             applicationIdSuffix '.food'

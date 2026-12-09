@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ข้าวอร่อย SRTC</string>
+    <string name="app_name">srtc Food</string>
     <!-- หน้าแอป Food (Angular) ที่ฝังมากับไฟล์ .apk ใช้ข้อมูลจำลองในเครื่อง ทดลองได้โดยไม่ต้องมีเซิร์ฟเวอร์ -->
     <string name="start_url" translatable="false">https://appassets.androidplatform.net/www/index.html</string>
     <string name="site_url" translatable="false">https://claude.ai/artifact/2oZ3dNcJ4AXxp1yoHyBabP</string>

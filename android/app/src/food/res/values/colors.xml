@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#5F2F8A</color>
-    <color name="ic_launcher_background">#5F2F8A</color>
+    <!-- สีม่วงจากไอคอน srtc Food -->
+    <color name="brand">#8B52FF</color>
+    <color name="ic_launcher_background">#8B52FF</color>
     <color name="steam">#E2CFE8</color>
-    <color name="app_bg">#F5F3F7</color>
-    <color name="app_bg_light">#F5F3F7</color>
+    <!-- พื้นหน้าจอเปิดแอป (ระบบ) -->
+    <color name="splash_bg">#8B52FF</color>
+    <!-- พื้นหลังแถบสถานะ: ธีมมืด = พื้นการ์ดในแอป, ธีมสว่าง = สีไอซิ่ง -->
+    <color name="app_bg">#1C1926</color>
+    <color name="app_bg_light">#F7F9FB</color>
 </resources>

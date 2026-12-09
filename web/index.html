@@ -976,7 +976,7 @@ html[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation:vtIn .7
 .acard.seller{--ac:var(--teal);--acbg:var(--tealbg)}
 .ac-top{display:flex;gap:16px;align-items:center}
 .ac-ic{flex:none;width:58px;height:58px;border-radius:17px;overflow:hidden;box-shadow:0 14px 30px -14px var(--ac)}
-.ac-ic svg{display:block;width:100%;height:100%}
+.ac-ic svg,.ac-ic img{display:block;width:100%;height:100%;object-fit:cover}
 .ac-top h3{font-size:clamp(20px,2vw,24px);font-weight:500;line-height:1.25;color:var(--hi)}
 .ac-top p{margin-top:2px;font-size:14px;color:var(--mut)}
 .ac-tag{align-self:flex-start;margin-left:auto;flex:none;padding:4px 11px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);color:var(--ac);font-size:12px;font-weight:500;white-space:nowrap}
@@ -1050,7 +1050,8 @@ html.aov-on,html.aov-on body{overflow:hidden}
 @media(max-height:700px) and (min-width:601px){.aov-note{display:none}}
 @media(prefers-reduced-motion:reduce){.aov{animation:none}}
 /* หน้าจอแอปข้าวอร่อยจริงในโทรศัพท์บนเว็บไซต์ */
-.fd{position:relative;height:100%;overflow:hidden;background:#f6f3f9;color:#1d1527;pointer-events:none;user-select:none}
+.fd{position:relative;height:100%;overflow:hidden;background:#f7f9fb;color:#1d1527;pointer-events:none;user-select:none}
+.fd.sp{background:#f7f9fb}
 .fd-sb{display:flex;justify-content:space-between;align-items:center;height:46px;padding:4px 30px 0 34px;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.01em}
 .fd-sb span{display:flex;align-items:center;gap:5px}.fd-sb svg{width:auto;height:11.5px;fill:currentColor}
 .fd.dk{background:#2a1545;color:#fff}
@@ -1690,17 +1691,17 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
     <div class="dlh rv">
       <div class="ann"><span>เวอร์ชัน <b data-ver>2.1.0</b> · หน้าตาใหม่ทั้งเว็บและแอป</span><button type="button" id="chg">ดูสิ่งที่เปลี่ยน<span data-si="arr"></span></button></div>
       <h2 class="gt" id="dl-h">ดาวน์โหลดข้าวอร่อย SRTC</h2>
-      <p class="lead">แอปข้าวอร่อยมีแอปเดียว ลูกค้าใช้สั่งและติดตามออเดอร์ บัญชีแม่ค้าเห็นแท็บร้านฉันเพิ่มขึ้นมา ส่วนผู้ดูแลระบบเห็นหน้าภาพรวม</p>
+      <p class="lead">แอป srtc Food มีแอปเดียว ลูกค้าใช้สั่งและติดตามออเดอร์ บัญชีแม่ค้าเห็นแท็บร้านฉันเพิ่มขึ้นมา ส่วนผู้ดูแลระบบเห็นหน้าภาพรวม</p>
       <div class="btns"><button type="button" class="ab grad lg" id="dlMain" data-ab="dl">ดาวน์โหลดสำหรับเครื่องนี้</button><button type="button" class="ab ol lg" data-open="customer" data-ab="phone">ลองแอปในเบราว์เซอร์</button></div>
       <small class="cmp">Android 7.0 ขึ้นไปติดตั้งไฟล์ .apk · iPhone, iPad และคอมพิวเตอร์ติดตั้งจากเบราว์เซอร์</small>
       <div class="shots" id="shots"></div>
     </div>
     <div class="apps2 one">
       <article class="acard rv" aria-labelledby="ac-c">
-        <div class="ac-top"><span class="ac-ic" data-mark></span><div><h3 id="ac-c">ข้าวอร่อย SRTC</h3><p>นักเรียน นักศึกษา ครู บุคลากร และพ่อค้าแม่ค้า ใช้แอปเดียวกัน</p></div><span class="ac-tag">Android</span></div>
+        <div class="ac-top"><span class="ac-ic"><img src="food/icons/icon-192.png" alt="" width="58" height="58"></span><div><h3 id="ac-c">srtc Food</h3><p>นักเรียน นักศึกษา ครู บุคลากร และพ่อค้าแม่ค้า ใช้แอปเดียวกัน</p></div><span class="ac-tag">Android</span></div>
         <ul class="ac-f"><li>สั่งล่วงหน้าจากร้านในโรงอาหาร เห็นเมนูและวัตถุดิบที่หมดก่อนสั่ง</li><li>โอนเงินภายใน 5 นาที แนบสลิป แล้วรับด้วยรหัส 4 หลัก</li><li>แม่ค้าเปิดปิดร้าน แก้เมนูและสต็อก ตรวจสลิป ได้ในแอปเดียวกัน</li></ul>
         <div class="ac-btns"><button type="button" class="ab wh" data-apk="customer" data-ab="dl"><span class="t2">Android<small>khaoaroi-food.apk</small></span></button><button type="button" class="ab ol" data-ios="customer" data-ab="share">iPhone และ iPad</button><button type="button" class="ab ol" data-pc="customer" data-ab="globe">คอมพิวเตอร์</button></div>
-        <div class="ac-foot"><small data-apkmeta="customer">เวอร์ชัน 2.1.0</small><button type="button" class="ac-try" data-open="customer">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
+        <div class="ac-foot"><small data-apkmeta="customer">เวอร์ชัน 2.2.0</small><button type="button" class="ac-try" data-open="customer">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
       </article>
     </div>
     <div class="qrbox rv" id="qrbox" hidden><div class="q" id="qrImg"></div><div><b>สแกนเพื่อเปิดบนมือถือ</b><p>เปิดหน้านี้บนโทรศัพท์ แล้วเลือกดาวน์โหลดหรือติดตั้งได้ทันที</p><span class="mono" id="qrUrl"></span></div></div>
@@ -1835,7 +1836,7 @@ const APP_KIND = 'web';
 const SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 /* ---------- 0. ตัวช่วย ---------- */
-const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.1.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
+const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apk: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-srtc.apk', apkSeller: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-seller.apk', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.2.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
 const KIND = typeof APP_KIND === 'string' ? APP_KIND : 'web';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3246,13 +3247,13 @@ function paint(scr, v) {
   if (v === 'old') { scr.innerHTML = oldScreen(); return 1; }
   return paintFood(scr, v);
 }
-/* หน้าจอจริงของแอปข้าวอร่อย (ภาพจากแอปที่ติดตั้งในโทรศัพท์ กว้าง 390 จุด) วางใต้แถบสถานะ */
-const FOOD_MARKS = { shop: { st: [267, 287], low: [175, 456], add: [302, 565], cart: [195, 768] } };
+/* หน้าจอจริงของแอป srtc Food (ภาพจากแอปที่ติดตั้งในโทรศัพท์ กว้าง 390 จุด) วางใต้แถบสถานะ */
+const FOOD_MARKS = { shop: { st: [47, 222], low: [195, 355], add: [284, 433], cart: [195, 703] } };
 function paintFood(scr, v) {
   const w = scr.clientWidth || 280, h = scr.clientHeight || 600, k = w / 390;
   const marks = Object.entries(FOOD_MARKS[v] || {}).map(([m, [x, y]]) => `<i class="fd-m" data-h="${m}" style="left:${x}px;top:${y + 46}px"></i>`).join('');
-  const body = v === 'splash' ? `<div class="fd-spl"><span class="lgm">${MARK}</span><b>ข้าวอร่อย SRTC</b><span class="fd-dots"><i></i><i></i><i></i></span></div>` : `<img src="screens/${v}.webp" alt="" decoding="async" draggable="false">`;
-  scr.innerHTML = `<div class="kfit" style="width:390px;height:${(h / k).toFixed(0)}px;transform:scale(${k.toFixed(4)})"><div class="fd${v === 'login' ? ' dk' : ''}"><div class="fd-sb"><b>12:05</b><span>${SBAR}</span></div>${body}${marks}</div></div>`;
+  const body = `<img src="screens/${v}.webp" alt="" decoding="async" draggable="false">`;
+  scr.innerHTML = `<div class="kfit" style="width:390px;height:${(h / k).toFixed(0)}px;transform:scale(${k.toFixed(4)})"><div class="fd${v === 'splash' ? ' sp' : ''}"><div class="fd-sb"><b>12:05</b><span>${SBAR}</span></div>${body}${marks}</div></div>`;
   return k;
 }
 const rt = (role, path) => role + ':' + path;
@@ -3262,7 +3263,7 @@ const TOPICS_C = [
   { t: 'ตะกร้าและยืนยันสั่งจอง', s: 'ใส่หมายเหตุถึงร้าน แล้วยืนยันเพื่อเริ่มนับเวลาโอน', v: 'cart', r: rt('c', 'shops/1'), p: 'กดเพิ่มเมนูจากหน้าร้าน แล้วเปิดตะกร้าเพื่อปรับจำนวน เขียนหมายเหตุ และดูยอดชำระ ก่อนยืนยันระบบถามซ้ำอีกครั้ง', b: ['สั่งได้ทีละร้าน รับเองที่ร้าน', 'ค่าบริการฟรี', 'ยืนยันแล้วมีเวลาโอน 5 นาที'] },
   { t: 'โอนเงินภายใน 5 นาที', s: 'เลขบัญชีและ QR พร้อมเพย์ของร้าน พร้อมนาฬิกานับถอยหลัง', v: 'pay', r: rt('c', 'orders'), p: 'หลังยืนยันจะเห็นยอดที่ต้องโอน บัญชีของร้าน และ QR พร้อมเพย์ โอนแล้วแนบสลิปในหน้าเดียวกัน ถ้าเกินเวลา ออเดอร์ยกเลิกและคืนสต็อกเอง', b: ['คัดลอกยอดและเลขบัญชีได้ในแตะเดียว', 'ขั้นตอน สั่งจอง โอน ร้านตรวจ รับอาหาร', 'แม่ค้าตรวจสลิปเอง ไม่ใช่ระบบอัตโนมัติ'] },
   { t: 'รับด้วยรหัส 4 หลัก', s: 'ร้านยืนยันยอดแล้ว แอปแสดงรหัสรับอาหาร', v: 'ready', r: rt('c', 'orders/1/pay'), p: 'เมื่อร้านยืนยันว่าได้รับเงินแล้ว แอปแสดงรหัส 4 หลัก พออาหารพร้อม ป้ายด้านบนจะเปลี่ยนเป็น อาหารพร้อมรับ แจ้งรหัสนี้ที่ร้าน', b: ['ไทม์ไลน์บอกเวลาทุกขั้น', 'ใช้รหัสแทนการเรียกชื่อ', 'ดูย้อนหลังได้ในหน้าออเดอร์'] },
-  { t: 'ออเดอร์ของฉัน', s: 'ออเดอร์ที่กำลังทำ และประวัติ', v: 'orders', r: rt('c', 'orders'), p: 'รวมทุกออเดอร์ไว้ในหน้าเดียว แยกกำลังดำเนินการกับประวัติ ออเดอร์ที่รอโอนมีแถบนับเวลาด้านบนให้กดกลับไปจ่ายได้เลย', b: ['สรุปยอดและจำนวนออเดอร์', 'ปุ่มชำระเงิน หรือแนบสลิป', 'รีเฟรชเองทุกไม่กี่วินาที'] },
+  { t: 'ออเดอร์ของฉัน', s: 'ออเดอร์ที่กำลังทำ และประวัติ', v: 'orders', r: rt('c', 'orders'), p: 'รวมทุกออเดอร์ไว้ในหน้าเดียว แยกแท็บกำลังดำเนินการกับประวัติ ออเดอร์ที่รอโอนบอกเวลาที่เหลือ ออเดอร์ที่พร้อมรับแสดงรหัสรับไว้บนการ์ด', b: ['รูปร้าน ยอดรวม และสถานะในการ์ดเดียว', 'ปุ่มโอนและแนบสลิป หรือสั่งอีกครั้ง', 'รีเฟรชเองทุกไม่กี่วินาที'] },
 ];
 const TOPICS_S = [
   { t: 'เปิด พัก หรือปิดร้าน', s: 'กดครั้งเดียว ลูกค้าเห็นสถานะใหม่ทันที', v: 's-store', r: rt('s', 'seller/orders'), p: 'บัญชีที่เป็นแม่ค้าจะเห็นแท็บ ร้านฉัน ในแอปเดียวกัน หน้าแรกของร้านมีปุ่มเปิดร้าน พักชั่วคราว ปิดร้าน และยอดที่ยืนยันแล้ววันนี้', b: ['เลือกร้านได้ถ้าดูแลหลายร้าน', 'ตัวเลขออเดอร์แยกตามสถานะ', 'ใช้แอปเดียวกับที่ลูกค้าใช้'] },
@@ -3489,7 +3490,7 @@ if (FINE && !RM) {
 renderTopics();
 
 /* ---------- 11. ดาวน์โหลด: แอปข้าวอร่อยแอปเดียว ใช้ได้ทั้งนักศึกษา แม่ค้า และผู้ดูแลระบบ ---------- */
-const KAPP = { name: 'ข้าวอร่อย SRTC', short: 'แอปข้าวอร่อย', apk: CONFIG.apkFood, file: 'khaoaroi-food.apk', path: CONFIG.food };
+const KAPP = { name: 'srtc Food', short: 'แอป srtc Food', apk: CONFIG.apkFood, file: 'khaoaroi-food.apk', path: CONFIG.food };
 const APPS = { customer: KAPP, seller: KAPP };
 const live = { customer: null };
 const sheet = $('#sheet');
@@ -3545,7 +3546,7 @@ document.addEventListener('click', (e) => {
   else go('home', 'try');
 });
 $('#dlMain').addEventListener('click', (e) => { e.stopPropagation(); const b = e.currentTarget; if (OS === 'android') apkClick('customer', b); else if (OS === 'ios') sheetIOS('customer', false); else sheetPC('customer'); });
-$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>เหลือแอปเดียว: แอปข้าวอร่อยตัวเดียวกับไฟล์ khaoaroi-food.apk ใช้ได้ทั้งนักศึกษา แม่ค้า และแอดมิน ลองแอปจริงในเบราว์เซอร์ได้ทุกบทบาท</li><li>โทรศัพท์ 3 มิติบนเว็บไซต์แสดงหน้าจอจริงของแอป</li><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
+$('#chg').addEventListener('click', () => modal({ title: 'มีอะไรใหม่ในเวอร์ชัน ' + CONFIG.version, html: '<ul><li>แอปชื่อใหม่ srtc Food: ไอคอนใหม่ หน้าโหลดหลังเข้าสู่ระบบ หน้าแรกแบบไอซิ่งม่วง ภาพอาหารจริง ตะกร้าเป็นหน้าเต็ม และหน้าติดตามคำสั่งซื้อแบบไทม์ไลน์ ยังเป็นการสั่งจองล่วงหน้าและรับเองที่ร้านเหมือนเดิม</li><li>เหลือแอปเดียว: แอปข้าวอร่อยตัวเดียวกับไฟล์ khaoaroi-food.apk ใช้ได้ทั้งนักศึกษา แม่ค้า และแอดมิน ลองแอปจริงในเบราว์เซอร์ได้ทุกบทบาท</li><li>โทรศัพท์ 3 มิติบนเว็บไซต์แสดงหน้าจอจริงของแอป</li><li>หน้าตาใหม่ทั้งเว็บและแอป: สีมังคุด ฟอนต์ Mitr และ Anuphan ตัดแสงเรืองและไล่สีออก การทำงานเหมือนเดิมทุกปุ่ม</li><li>เว็บไซต์ใช้สมัครบัญชี ดาวน์โหลด และดูวิธีใช้ การสั่งอาหารย้ายไปอยู่ในแอป</li><li>หน้าหลักแบบแอปสั่งอาหาร แยกโรงอาหาร สหกรณ์ และของที่นักเรียนทำขาย</li><li>แม่ค้ารายงานร้านเปิด ปิด และของในร้านจากมือถือ ลูกค้าเห็นทันที</li><li>แถบแท็บด้านล่างแบบของเหลว ธีมมืดและสว่าง เมนูสามจุดพื้นหลังเบลอ</li><li>ปุ่มรีเฟรช สลับธีม และออกจากระบบอยู่มุมขวาบนของแอป</li></ul>' }));
 async function probe() {
   const hosted = /^https?:$/.test(location.protocol) && !INSIDE_CLAUDE;
   for (const k of ['customer']) {
