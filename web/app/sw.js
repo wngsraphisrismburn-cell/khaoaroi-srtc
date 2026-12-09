@@ -1,6 +1,6 @@
 /* ข้าวอร่อย SRTC · ตัวช่วยออฟไลน์ของข้าวอร่อย SRTC
    เปิดจากเน็ตก่อนเสมอ (ได้เวอร์ชันล่าสุด) ถ้าไม่มีเน็ตจึงใช้สำเนาที่เก็บไว้ */
-const CACHE = 'khaoaroi-customer-v2.0.0';
+const CACHE = 'khaoaroi-customer-v2.1.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

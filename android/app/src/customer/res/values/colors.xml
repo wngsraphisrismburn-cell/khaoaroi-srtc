@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#7C3AED</color>
-    <color name="ic_launcher_background">#7C3AED</color>
-    <color name="steam">#DDD6FE</color>
+    <color name="brand">#7B3FA6</color>
+    <color name="ic_launcher_background">#7B3FA6</color>
+    <color name="steam">#E2CFE8</color>
 </resources>
