@@ -3349,7 +3349,7 @@ featsA.addEventListener('click', (e) => {
 });
 function paintA(key) {
   shownA = key;
-  const v = ['ready', 'splash', 'old'].includes(key) ? key : key === 'menu' ? 'shop' : TOPICS_C[+key.slice(1)].v;
+  const v = ['ready', 'home', 'old'].includes(key) ? key : key === 'menu' ? 'shop' : TOPICS_C[+key.slice(1)].v;
   const k = paint(A.scr, v);
   A.scr.classList.remove('fade'); void A.scr.offsetWidth; A.scr.classList.add('fade');
   hsA.style.display = key === 'menu' ? '' : 'none';
@@ -3426,7 +3426,7 @@ function update() {
   phA.style.setProperty('--inv', Math.min(1.8, 1 / P.s).toFixed(3));
   setS(shdA, 'transform', `translate3d(${P.x.toFixed(1)}px,${(P.y + (PH_H / 2) * P.s * Math.cos(P.rx * DEG)).toFixed(1)}px,0) scale(${P.s.toFixed(3)},${(P.s * .55).toFixed(3)})`);
   setS(shdA, 'opacity', (seg(u, .42, .5) * (1 - P.dim) * (1 - push)).toFixed(3));
-  const want = sp >= SPLIT - .012 ? 'old' : u < .13 ? 'ready' : u < .44 ? 'splash' : u < .71 ? 'menu' : 'T' + selA;
+  const want = sp >= SPLIT - .012 ? 'old' : u < .13 ? 'ready' : u < .44 ? 'home' : u < .71 ? 'menu' : 'T' + selA;
   if (want !== shownA) paintA(want);
   const vIn = seg(u, .14, .25), vOut = seg(u, .33, .41);
   setS(L2, 'visibility', vIn > 0 && vOut < 1 ? 'visible' : 'hidden');
