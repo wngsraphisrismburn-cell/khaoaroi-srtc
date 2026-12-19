@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
+import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -48,6 +49,7 @@ import java.util.Map;
  *  - openUrl(url)                  เปิดลิงก์ภายนอก (เช่น หน้าสมัครบัญชีบนเว็บไซต์) ด้วยเบราว์เซอร์
  *  - site()                        ที่อยู่เว็บไซต์ข้าวอร่อย (ตั้งใน res/values/strings.xml)
  *  - theme("dark" | "light")       เปลี่ยนสีแถบสถานะและแถบนำทางให้ตรงกับธีมของแอป
+ *  - bar("#RRGGBB" | "")           สีพื้นหลังแถบสถานะของหน้าที่เปิดอยู่ (หน้าที่มีหัวสีม่วง) "" = กลับไปใช้สีตามธีม
  */
 public class MainActivity extends Activity {
 
@@ -57,6 +59,10 @@ public class MainActivity extends Activity {
 
     private FrameLayout root;
     private WebView web;
+    /** พื้นหลังใต้แถบสถานะ (สูงเท่าแถบ) ให้หน้าเว็บกำหนดสีได้ */
+    private View statusBg;
+    private int barColor = 0;
+    private boolean barSet = false;
     private ValueCallback<Uri[]> fileCallback;
     private boolean lightTheme = false;
     private String appHost;
@@ -73,6 +79,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        statusBg = new View(this);
+        root.addView(statusBg, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 0, Gravity.TOP));
         setContentView(root);
         edgeToEdge();
 
@@ -119,35 +127,62 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(i.left, i.top, i.right, i.bottom);
+                fitBars(i.left, i.top, i.right, i.bottom);
                 return WindowInsets.CONSUMED;
             }
-            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+            fitBars(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
                     insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
             return insets.consumeSystemWindowInsets();
         });
         applyBars();
     }
 
-    /** สีพื้นหลังหลังแถบระบบ และสีไอคอนบนแถบ ให้ตรงกับธีมมืดหรือสว่างของแอป */
+    /** เว้นขอบให้แถบระบบ: ด้านบนเป็นแถบสีของ statusBg ส่วนหน้าเว็บเริ่มใต้แถบสถานะ */
+    private void fitBars(int left, int top, int right, int bottom) {
+        root.setPadding(left, 0, right, bottom);
+        FrameLayout.LayoutParams wp = (FrameLayout.LayoutParams) web.getLayoutParams();
+        if (wp.topMargin != top) {
+            wp.topMargin = top;
+            web.setLayoutParams(wp);
+        }
+        FrameLayout.LayoutParams sp = (FrameLayout.LayoutParams) statusBg.getLayoutParams();
+        if (sp.height != top) {
+            sp.height = top;
+            statusBg.setLayoutParams(sp);
+        }
+    }
+
+    /** สีพื้นหลังหลังแถบระบบ และสีไอคอนบนแถบ ให้ตรงกับธีมมืดหรือสว่างของแอป (แถบสถานะใช้สีที่หน้าเว็บขอ ถ้ามี) */
     private void applyBars() {
         int bg = getColor(lightTheme ? R.color.app_bg_light : R.color.app_bg);
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
+        int top = barSet ? barColor : bg;
+        statusBg.setBackgroundColor(top);
+        boolean darkStatusIcons = barSet ? isLight(barColor) : lightTheme;
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = w.getInsetsController();
             if (c != null) {
+                int value = (darkStatusIcons ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0)
+                        | (lightTheme ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0);
                 int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                         | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                c.setSystemBarsAppearance(lightTheme ? mask : 0, mask);
+                c.setSystemBarsAppearance(value, mask);
             }
         } else {
             View d = w.getDecorView();
-            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             int f = d.getSystemUiVisibility();
-            d.setSystemUiVisibility(lightTheme ? (f | light) : (f & ~light));
+            f = darkStatusIcons ? (f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+            f = lightTheme ? (f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) : (f & ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            d.setSystemUiVisibility(f);
         }
+    }
+
+    /** สีสว่างพอที่ต้องใช้ไอคอนสีเข้มบนแถบสถานะหรือไม่ */
+    private static boolean isLight(int c) {
+        double y = 0.2126 * Color.red(c) + 0.7152 * Color.green(c) + 0.0722 * Color.blue(c);
+        return y > 160;
     }
 
     /* ---------- สะพานให้หน้าเว็บเรียกใช้ ---------- */
@@ -171,6 +206,21 @@ public class MainActivity extends Activity {
         public void theme(String t) {
             runOnUiThread(() -> {
                 lightTheme = "light".equals(t);
+                applyBars();
+            });
+        }
+
+        @JavascriptInterface
+        public void bar(String color) {
+            runOnUiThread(() -> {
+                int parsed = 0;
+                boolean set = false;
+                if (color != null && color.matches("#[0-9a-fA-F]{6}")) {
+                    parsed = Color.parseColor(color);
+                    set = true;
+                }
+                barSet = set;
+                barColor = parsed;
                 applyBars();
             });
         }

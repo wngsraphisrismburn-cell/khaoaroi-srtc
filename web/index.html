@@ -1707,12 +1707,12 @@ body{font-family:var(--sans);font-feature-settings:"tnum" 0}
         <div class="ac-top"><span class="ac-ic"><img src="food/icons/icon-192.png" alt="" width="58" height="58"></span><div><h3 id="ac-c">srtc Food</h3><p>นักเรียน นักศึกษา ครู บุคลากร และพ่อค้าแม่ค้า ใช้แอปเดียวกัน</p></div><span class="ac-tag">Android</span></div>
         <ul class="ac-f"><li>สั่งล่วงหน้าจากร้านในโรงอาหาร เห็นเมนูและวัตถุดิบที่หมดก่อนสั่ง</li><li>โอนเงินภายใน 5 นาที แนบสลิป แล้วรับด้วยรหัส 4 หลัก</li><li>แม่ค้าเปิดปิดร้าน แก้เมนูและสต็อก ตรวจสลิป ได้ในแอปเดียวกัน</li></ul>
         <div class="ac-btns"><button type="button" class="ab wh" data-apk="customer" data-ab="dl"><span class="t2">Android<small>khaoaroi-food.apk</small></span></button><button type="button" class="ab ol" data-ios="customer" data-ab="share">iPhone และ iPad</button><button type="button" class="ab ol" data-pc="customer" data-ab="globe">คอมพิวเตอร์</button></div>
-        <div class="ac-foot"><small data-apkmeta="customer">เวอร์ชัน 2.3.0</small><button type="button" class="ac-try" data-open="customer">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
+        <div class="ac-foot"><small data-apkmeta="customer">เวอร์ชัน 2.4.0</small><button type="button" class="ac-try" data-open="customer">ลองในเบราว์เซอร์<span data-si="arr"></span></button></div>
       </article>
     </div>
     <div class="dlink rv" id="dlBox">
       <div class="q" id="dlQr" aria-hidden="true"></div>
-      <div class="dl-t"><b>ลิงก์ดาวน์โหลด srtc Food โดยตรง</b><p>ไฟล์ khaoaroi-food.apk เวอร์ชัน 2.3.0 เปิดลิงก์นี้บนมือถือ Android หรือสแกน QR แล้วกดติดตั้ง</p>
+      <div class="dl-t"><b>ลิงก์ดาวน์โหลด srtc Food โดยตรง</b><p>ไฟล์ khaoaroi-food.apk เวอร์ชัน 2.4.0 เปิดลิงก์นี้บนมือถือ Android หรือสแกน QR แล้วกดติดตั้ง</p>
         <span class="mono" id="dlUrl"></span>
         <div class="dl-b"><a class="ab wh" id="dlLink" href="#" target="_blank" rel="noopener" download="khaoaroi-food.apk">ดาวน์โหลด .apk</a><button type="button" class="ab ol" id="dlCopy">คัดลอกลิงก์</button></div>
       </div>
@@ -1849,7 +1849,7 @@ const APP_KIND = 'web';
 const SNAP = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
 /* ---------- 0. ตัวช่วย ---------- */
-const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.3.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
+const CONFIG = { app: 'app/', seller: 'seller/', food: 'food/', site: '../', apkFood: 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/latest/download/khaoaroi-food.apk', version: '2.4.0', domain: 'srtc.ac.th', offline: 'khao-aroi-srtc.html' };
 const KIND = typeof APP_KIND === 'string' ? APP_KIND : 'web';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -3274,7 +3274,7 @@ const rt = (role, path) => role + ':' + path;
 const TOPICS_C = [
   { t: 'หน้าแรกของแอป', s: 'ร้านที่เปิดอยู่ ออเดอร์ที่กำลังทำ และช่องค้นหา', v: 'home', r: rt('c', 'shops'), p: 'เปิดแอปแล้วเห็นทันทีว่ามีร้านเปิดกี่ร้าน เมนูพร้อมขายกี่อย่าง และออเดอร์ของเราถึงขั้นไหน แยกหมวดร้านให้เลือกเร็ว', b: ['ค้นหาร้านหรือเมนูจากช่องเดียว', 'สลับให้เห็นเฉพาะร้านที่เปิด', 'ป้ายด้านบนบอกเมื่ออาหารพร้อมรับ'] },
   { t: 'เห็นของหมดก่อนสั่ง', s: 'ร้านประกาศวัตถุดิบหมด เมนูที่ใช้ของนั้นขึ้นป้ายเตือน', v: 'shop', r: rt('c', 'shops/2'), p: 'หน้าร้านบอกสถานะร้าน เวลาเปิด และประกาศจากร้าน ถ้าวัตถุดิบหมด เมนูที่ใช้ของนั้นจะมีป้ายเตือนและกดสั่งไม่ได้', b: ['สถานะ เปิดอยู่ พักชั่วคราว หรือปิด ตามที่ร้านกด', 'แท็บ พร้อมขาย และ หมดแล้ว', 'กดหัวใจเก็บเป็นร้านโปรด'] },
-  { t: 'ตะกร้าและยืนยันสั่งจอง', s: 'ใส่หมายเหตุถึงร้าน แล้วยืนยันเพื่อเริ่มนับเวลาโอน', v: 'cart', r: rt('c', 'shops/1'), p: 'กดเพิ่มเมนูจากหน้าร้าน แล้วเปิดตะกร้าเพื่อปรับจำนวน เขียนหมายเหตุ และดูยอดชำระ ก่อนยืนยันระบบถามซ้ำอีกครั้ง', b: ['สั่งได้ทีละร้าน รับเองที่ร้าน', 'ค่าบริการฟรี', 'ยืนยันแล้วมีเวลาโอน 5 นาที'] },
+  { t: 'ตะกร้าและเลื่อนเพื่อสั่งจอง', s: 'ใส่หมายเหตุถึงร้าน แล้วเลื่อนปุ่มเพื่อยืนยันและเริ่มนับเวลาโอน', v: 'cart', r: rt('c', 'shops/1'), p: 'กดเพิ่มเมนูจากหน้าร้าน แล้วเปิดตะกร้าเพื่อปรับจำนวน เขียนหมายเหตุ และดูยอดชำระ จากนั้นเลื่อนปุ่มสีม่วงไปทางขวาจนสุดเพื่อยืนยัน กันการกดสั่งโดยไม่ตั้งใจ', b: ['สั่งได้ทีละร้าน รับเองที่ร้าน', 'ค่าบริการฟรี', 'ยืนยันแล้วมีเวลาโอน 5 นาที'] },
   { t: 'โอนเงินภายใน 5 นาที', s: 'เลขบัญชีและ QR พร้อมเพย์ของร้าน พร้อมนาฬิกานับถอยหลัง', v: 'pay', r: rt('c', 'orders'), p: 'หลังยืนยันจะเห็นยอดที่ต้องโอน บัญชีของร้าน และ QR พร้อมเพย์ โอนแล้วแนบสลิปในหน้าเดียวกัน ถ้าเกินเวลา ออเดอร์ยกเลิกและคืนสต็อกเอง', b: ['คัดลอกยอดและเลขบัญชีได้ในแตะเดียว', 'ขั้นตอน สั่งจอง โอน ร้านตรวจ รับอาหาร', 'แม่ค้าตรวจสลิปเอง ไม่ใช่ระบบอัตโนมัติ'] },
   { t: 'รับด้วยรหัส 4 หลัก', s: 'ร้านยืนยันยอดแล้ว แอปแสดงรหัสรับอาหาร', v: 'ready', r: rt('c', 'orders/1/pay'), p: 'เมื่อร้านยืนยันว่าได้รับเงินแล้ว แอปแสดงรหัส 4 หลัก พออาหารพร้อม ป้ายด้านบนจะเปลี่ยนเป็น อาหารพร้อมรับ แจ้งรหัสนี้ที่ร้าน', b: ['ไทม์ไลน์บอกเวลาทุกขั้น', 'ใช้รหัสแทนการเรียกชื่อ', 'ดูย้อนหลังได้ในหน้าออเดอร์'] },
   { t: 'ออเดอร์ของฉัน', s: 'ออเดอร์ที่กำลังทำ และประวัติ', v: 'orders', r: rt('c', 'orders'), p: 'รวมทุกออเดอร์ไว้ในหน้าเดียว แยกแท็บกำลังดำเนินการกับประวัติ ออเดอร์ที่รอโอนบอกเวลาที่เหลือ ออเดอร์ที่พร้อมรับแสดงรหัสรับไว้บนการ์ด', b: ['รูปร้าน ยอดรวม และสถานะในการ์ดเดียว', 'ปุ่มโอนและแนบสลิป หรือสั่งอีกครั้ง', 'รีเฟรชเองทุกไม่กี่วินาที'] },
