@@ -1,0 +1,1 @@
+var e={production:!0,apiUrl:"/api",googleClientId:"YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",allowedDomain:"srtc.ac.th",useMock:!0,devLogin:!0,security:{enabled:!0,blockConsole:!0},pollMs:{orders:4e3,seller:5e3,shop:15e3}};export{e as a};

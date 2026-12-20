@@ -4,6 +4,11 @@
     <!-- ใช้โหลดฟอนต์ และเปิดเว็บไซต์ของวิทยาลัยเมื่อตั้ง start_url เป็นที่อยู่บนอินเทอร์เน็ต -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- ตัวสแกน QR รับอาหารในแอป (ใช้กล้องเท่านั้น ถามสิทธิ์ตอนเปิดตัวสแกนครั้งแรก) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

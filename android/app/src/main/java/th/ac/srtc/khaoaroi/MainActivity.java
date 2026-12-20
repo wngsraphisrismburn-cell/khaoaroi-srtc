@@ -1,11 +1,13 @@
 package th.ac.srtc.khaoaroi;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -20,6 +22,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -50,12 +53,15 @@ import java.util.Map;
  *  - site()                        ที่อยู่เว็บไซต์ข้าวอร่อย (ตั้งใน res/values/strings.xml)
  *  - theme("dark" | "light")       เปลี่ยนสีแถบสถานะและแถบนำทางให้ตรงกับธีมของแอป
  *  - bar("#RRGGBB" | "")           สีพื้นหลังแถบสถานะของหน้าที่เปิดอยู่ (หน้าที่มีหัวสีม่วง) "" = กลับไปใช้สีตามธีม
+ *
+ * กล้อง: หน้าสแกน QR ขอกล้องผ่าน getUserMedia แอปให้สิทธิ์เฉพาะหน้าของแอปเอง (ขอสิทธิ์ CAMERA จากผู้ใช้ก่อนครั้งแรก)
  */
 public class MainActivity extends Activity {
 
     /** โดเมนที่ Android สงวนไว้สำหรับเปิดไฟล์ในแอปผ่าน https */
     static final String ASSET_HOST = "appassets.androidplatform.net";
     private static final int PICK_FILE = 7001;
+    private static final int CAMERA_REQ = 7002;
 
     private FrameLayout root;
     private WebView web;
@@ -64,6 +70,8 @@ public class MainActivity extends Activity {
     private int barColor = 0;
     private boolean barSet = false;
     private ValueCallback<Uri[]> fileCallback;
+    /** คำขอใช้กล้องจากหน้าเว็บที่รอผู้ใช้ตอบสิทธิ์ CAMERA */
+    private PermissionRequest pendingCamera;
     private boolean lightTheme = false;
     private String appHost;
 
@@ -336,8 +344,43 @@ public class MainActivity extends Activity {
         }
     }
 
-    /* ---------- เลือกรูปสลิปจากเครื่อง ---------- */
+    /** หน้าเว็บของแอปเอง (ไฟล์ในเครื่อง หรือเว็บไซต์ที่ตั้งเป็น start_url) */
+    private boolean ownOrigin(Uri origin) {
+        String host = origin == null ? null : origin.getHost();
+        return host != null && (host.equals(ASSET_HOST) || host.equals(appHost));
+    }
+
+    /* ---------- เลือกรูปสลิปจากเครื่อง + กล้องของตัวสแกน QR ---------- */
     private class Chrome extends WebChromeClient {
+        @Override
+        public void onPermissionRequest(PermissionRequest request) {
+            runOnUiThread(() -> {
+                boolean video = false;
+                boolean other = false;
+                for (String r : request.getResources()) {
+                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
+                    else other = true;
+                }
+                // ให้เฉพาะกล้อง และเฉพาะหน้าของแอปเอง (ไม่ให้ไมโครโฟนหรือหน้าเว็บอื่น)
+                if (!video || other || !ownOrigin(request.getOrigin())) {
+                    request.deny();
+                    return;
+                }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                    return;
+                }
+                if (pendingCamera != null) pendingCamera.deny();
+                pendingCamera = request;
+                requestPermissions(new String[] { Manifest.permission.CAMERA }, CAMERA_REQ);
+            });
+        }
+
+        @Override
+        public void onPermissionRequestCanceled(PermissionRequest request) {
+            if (pendingCamera == request) pendingCamera = null;
+        }
+
         @Override
         public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
             if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -373,6 +416,23 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == CAMERA_REQ) {
+            PermissionRequest req = pendingCamera;
+            pendingCamera = null;
+            if (req != null) {
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    req.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                } else {
+                    req.deny();
+                }
+            }
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override
