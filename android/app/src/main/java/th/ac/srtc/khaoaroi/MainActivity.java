@@ -319,6 +319,8 @@ public class MainActivity extends Activity {
         if (n.endsWith(".svg")) return "image/svg+xml";
         if (n.endsWith(".png")) return "image/png";
         if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".webp")) return "image/webp";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
         if (n.endsWith(".woff2")) return "font/woff2";
         if (n.endsWith(".ics")) return "text/calendar";
         if (n.endsWith(".csv")) return "text/csv";
