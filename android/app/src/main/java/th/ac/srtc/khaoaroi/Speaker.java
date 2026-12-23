@@ -36,6 +36,8 @@ final class Speaker implements TextToSpeech.OnInitListener {
     private volatile String state = "";
     /** เครื่องอ่านที่ยังไม่ได้ลอง (เครื่องหลักของมือถืออาจไม่มีภาษาไทย แต่อีกตัวมี) */
     private List<String> others;
+    /** หน้าจอถูกปิดแล้ว ห้ามเปิดเครื่องอ่านใหม่ */
+    private boolean dead;
 
     Speaker(Activity app, Js js) {
         this.app = app;
@@ -53,6 +55,7 @@ final class Speaker implements TextToSpeech.OnInitListener {
 
     private void open(String engine) {
         close();
+        if (dead) return;
         try {
             tts = engine == null ? new TextToSpeech(app, this) : new TextToSpeech(app, this, engine);
         } catch (RuntimeException e) {
@@ -177,7 +180,12 @@ final class Speaker implements TextToSpeech.OnInitListener {
         if (tts != null && state.isEmpty()) state();
     }
 
-    void close() {
+    void destroy() {
+        dead = true;
+        close();
+    }
+
+    private void close() {
         if (tts != null) {
             try {
                 tts.stop();

@@ -175,6 +175,8 @@ public class MainActivity extends Activity {
 
     /** สีพื้นหลังหลังแถบระบบ และสีไอคอนบนแถบ ให้ตรงกับธีมมืดหรือสว่างของแอป (แถบสถานะใช้สีที่หน้าเว็บขอ ถ้ามี) */
     private void applyBars() {
+        // หน้าเว็บอาจเรียกมาหลังหน้าจอนี้ถูกปิดไปแล้ว (เช่น ผู้ใช้เปลี่ยนขนาดตัวอักษรของเครื่องแล้ว Android สร้างหน้าจอใหม่)
+        if (web == null) return;
         int bg = getColor(lightTheme ? R.color.app_bg_light : R.color.app_bg);
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
@@ -543,7 +545,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        speaker.close();
+        speaker.destroy();
         updater.close();
         if (web != null) {
             root.removeView(web);
