@@ -193,6 +193,8 @@ final class Updater {
             c.setUseCaches(false);
             c.setRequestProperty("User-Agent", "srtcFood-updater");
             c.setRequestProperty("Cache-Control", "no-cache");
+            // ไม่ใช้การเชื่อมต่อเดิมซ้ำ: เปลี่ยนเครือข่ายแล้วการเชื่อมต่อเก่าจะค้างจนหมดเวลา
+            c.setRequestProperty("Connection", "close");
             int s = c.getResponseCode();
             if (s >= 300 && s < 400 && c.getHeaderField("Location") != null) {
                 url = new URL(u, c.getHeaderField("Location")).toString();

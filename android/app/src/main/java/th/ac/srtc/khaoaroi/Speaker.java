@@ -10,6 +10,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -89,7 +90,17 @@ final class Speaker implements TextToSpeech.OnInitListener {
         });
     }
 
+    /** ให้เครื่องอ่านโหลดเสียงไทยไว้ก่อน (เขียนลงไฟล์ ไม่มีเสียงออก) ประโยคแรกจะได้ไม่ต้องรอนาน */
+    private void warm() {
+        try {
+            tts.synthesizeToFile("สวัสดีค่ะ", new Bundle(), new File(app.getCacheDir(), "voice-warm.wav"), "warm");
+        } catch (RuntimeException ignored) {
+            // เตรียมล่วงหน้าไม่ได้ ก็พูดได้ตามปกติ
+        }
+    }
+
     private void finish(String s) {
+        if ("ready".equals(s)) warm();
         state = s;
         others = null;
         js.call("window.__srtcSay&&__srtcSay('state','',0,0)");

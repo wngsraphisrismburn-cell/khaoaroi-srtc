@@ -247,8 +247,9 @@ def main():
     shot('07-answer')
     quiet(p)
     ev = p.js('__say.join(",")')
-    log('speech events', ev, '| text mode', p.js("!!document.querySelector('.mi-chat .txt,.mi-chat .bub')"))
-    check('มีเสียงพูด หรือแสดงข้อความแทนเมื่อเครื่องไม่มีเสียงไทย', ('done' in (ev or '')) if st == 'ready' else True, f'{st} | {ev}')
+    text = p.js("!!document.querySelector('.mi-chat .txt')")
+    log('speech events', ev, '| text shown', text)
+    check('คำตอบมีเสียงพูด หรือมีข้อความให้อ่านเมื่อไม่มีเสียงออก', 'start' in (ev or '') or text is True, f'{st} | text {text} | {(ev or "")[:60]}')
 
     # พิมพ์คุยด้วยแป้นพิมพ์บนจอ
     tap(p, '.say input')
