@@ -310,6 +310,18 @@ def main():
 
     # ---------- รอบที่ 2: ติดตั้งเงียบ (Android 12 ขึ้นไป) และแอปถูกปิดตอนไปเปิดสิทธิ์ (Android 11) ----------
     log(subprocess.run(['gh', 'release', 'upload', os.environ['TAG'], NEXT, '--clobber'], capture_output=True, text=True))
+    feed = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['TAG']}/version.json"
+    for i in range(40):
+        # หน้า Releases ใช้เวลาครู่หนึ่งกว่าไฟล์ใหม่จะแทนไฟล์เดิม
+        try:
+            got = json.load(urllib.request.urlopen(feed, timeout=10)).get('versionCode')
+        except Exception as e:
+            got = type(e).__name__
+        if got == 9003:
+            break
+        time.sleep(4)
+    log('feed now says', got, f'after {i * 4}s')
+    time.sleep(15)
     # ถอนสิทธิ์แล้ว Android จะปิดแอปทันที จึงต้องเปิดใหม่และเข้าบัญชีทดลองอีกครั้ง
     p.close()
     sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES default')
