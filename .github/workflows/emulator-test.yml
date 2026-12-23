@@ -1,0 +1,85 @@
+# ทดสอบแอปบน Android จำลอง (ทำงานเฉพาะสาขา test-*)
+name: Emulator test
+
+on:
+  push:
+    branches: ['test-*']
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      TAG: ci-update-test
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build two debug versions and one unsigned release
+        working-directory: android
+        run: |
+          mkdir -p ../out
+          export SRTC_UPDATE_FEED="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/version.json"
+          SRTC_VERSION_CODE=9001 SRTC_VERSION_NAME=9.0.1 gradle --no-daemon assembleFoodDebug
+          cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/one.apk
+          SRTC_VERSION_CODE=9002 SRTC_VERSION_NAME=9.0.2 gradle --no-daemon assembleFoodDebug
+          cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/two.apk
+          unset SRTC_UPDATE_FEED
+          SRTC_UNSIGNED=1 gradle --no-daemon assembleFoodRelease
+          cp app/build/outputs/apk/food/release/app-food-release-unsigned.apk ../out/khaoaroi-food-unsigned.apk
+          cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" ../out/
+          ls -l ../out
+
+      - name: Put the newer version on a test release
+        run: |
+          python3 android/tools/make_version.py out/two.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/two.apk" out/version.json 9002 9.0.2
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          sleep 3
+          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title 'ทดสอบระบบอัปเดต (ลบได้)' --notes 'ไฟล์ทดสอบอัตโนมัติ ไม่ใช่รุ่นที่ให้ใช้งาน' out/two.apk out/version.json out/khaoaroi-food-unsigned.apk out/apksigner.jar
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start emulator
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          IMG='system-images;android-34;google_apis;x86_64'
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
+          printf 'hw.ramSize=4096\nhw.keyboard=yes\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/phone.avd/config.ini
+          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none -cores 4 > emulator.log 2>&1 &
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global package_verifier_user_consent -1
+          adb shell settings put global verifier_verify_adb_installs 0
+          adb shell getprop ro.build.version.release
+
+      - name: Run the test
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 -m pip install --quiet websocket-client
+          timeout 1200 python3 android/test/emulator.py out/shots out/one.apk 2>&1 | tee out/test.log
+
+      - name: Keep the screenshots
+        if: always()
+        run: |
+          mkdir -p out/shots
+          cp out/test.log emulator.log out/shots/ 2>/dev/null || true
+          (cd out && zip -qr shots.zip shots)
+          gh release upload "$TAG" out/shots.zip --clobber
