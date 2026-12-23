@@ -310,7 +310,14 @@ def main():
 
     # ---------- รอบที่ 2: ติดตั้งเงียบ (Android 12 ขึ้นไป) และแอปถูกปิดตอนไปเปิดสิทธิ์ (Android 11) ----------
     log(subprocess.run(['gh', 'release', 'upload', os.environ['TAG'], NEXT, '--clobber'], capture_output=True, text=True))
+    # ถอนสิทธิ์แล้ว Android จะปิดแอปทันที จึงต้องเปิดใหม่และเข้าบัญชีทดลองอีกครั้ง
+    p.close()
     sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES default')
+    time.sleep(2)
+    sh(f'am start -W -n {ACT}')
+    time.sleep(2)
+    p.connect()
+    login(p)
     open_update(p)
     log('sheet', p.js("document.querySelector('app-update-sheet .up').innerText"))
     p.js("document.querySelector('app-update-sheet .btn-primary').click()")
