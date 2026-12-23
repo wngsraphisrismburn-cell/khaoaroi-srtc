@@ -147,10 +147,9 @@ BOX = []
 def tap(p, sel):
     """แตะด้วยนิ้วจริงตรงกลางของปุ่ม (ผ่านระบบอินพุตของ Android)"""
     if not BOX:
-        sh('uiautomator dump /sdcard/u.xml')
-        m = re.search(r'class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]', adb('exec-out', 'cat', '/sdcard/u.xml'))
+        m = re.search(r'WebView\{\S+ \S+ \S+ (\d+),(\d+)-(\d+),(\d+)', sh('dumpsys activity top', timeout=90))
         BOX.extend([int(m.group(1)), int(m.group(2))] if m else [0, 128])
-        log('webview at', BOX)
+        log('webview at', BOX, 'read from the view tree' if m else 'GUESSED')
     x, y = json.loads(p.js(f"(()=>{{const r=document.querySelector({json.dumps(sel)}).getBoundingClientRect();return JSON.stringify([(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio])}})()"))
     sh(f'input tap {round(BOX[0] + x)} {round(BOX[1] + y)}')
 

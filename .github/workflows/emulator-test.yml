@@ -93,3 +93,31 @@ jobs:
           cp out/test.log emulator.log out/shots/ 2>/dev/null || true
           (cd out && zip -qr shots.zip shots)
           gh release upload "$TAG" out/shots.zip --clobber
+
+  # ลองเส้นทางที่ GitHub เซ็นให้เอง ด้วยกุญแจชั่วคราวที่สร้างขึ้นตรงนี้ (คำสั่งเดียวกับใน build-apk.yml)
+  signing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Sign with a throwaway key
+        run: |
+          keytool -genkeypair -keystore k.p12 -storetype PKCS12 -alias srtcfood -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=test' -storepass throwaway1 -keypass throwaway1
+          KEYSTORE_B64="$(base64 -w0 k.p12)"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/srtc.jks"
+          export SRTC_KEYSTORE="$RUNNER_TEMP/srtc.jks" SRTC_KEYSTORE_PASSWORD=throwaway1 SRTC_KEY_ALIAS=srtcfood SRTC_KEY_PASSWORD=throwaway1
+          (cd android && gradle --no-daemon assembleFoodRelease)
+          mkdir -p out && cp android/app/build/outputs/apk/food/release/app-food-release.apk out/khaoaroi-food.apk
+          SIGNER="$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner"
+          GOT="$("$SIGNER" verify --print-certs out/khaoaroi-food.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+          WANT="$(keytool -exportcert -keystore k.p12 -storepass throwaway1 -alias srtcfood | sha256sum | cut -d' ' -f1)"
+          echo "got $GOT want $WANT"; [ "$GOT" = "$WANT" ]
+          [ "$GOT" != "$(tr -d '[:space:]' < android/signing-cert.sha256)" ] && echo 'a different key is refused, as intended'
+          python3 android/tools/make_version.py out/khaoaroi-food.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.7.0/khaoaroi-food.apk" out/version.json

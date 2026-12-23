@@ -1,0 +1,11 @@
+# กุญแจเซ็นแอปและรหัส ห้ามขึ้น repository
+*.jks
+*.keystore
+*.p12
+secrets.txt
+
+# ไฟล์ที่สร้างขึ้นเอง
+android/.gradle/
+android/**/build/
+out/
+__pycache__/
