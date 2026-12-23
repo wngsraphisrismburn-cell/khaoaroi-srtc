@@ -1,7 +1,8 @@
 # สร้างไฟล์ .apk ของแอป srtc Food และปล่อยรุ่นใหม่ (เว็บไซต์ให้ดาวน์โหลดแอปนี้แอปเดียว)
 # กดรันที่แท็บ Actions > Build APKs > Run workflow
 #  - ตั้ง secret ของกุญแจเซ็นไว้แล้ว: เซ็นและปล่อยรุ่นใหม่ให้เลย แอปที่ติดตั้งอยู่จะขึ้นหน้าต่างให้อัปเดตเอง
-#  - ยังไม่ตั้ง: ได้ไฟล์ที่ยังไม่เซ็นในรุ่นทดสอบ ไม่ใช่รุ่นล่าสุด เพราะไฟล์ที่เซ็นด้วยกุญแจดอกอื่นติดตั้งทับของเดิมไม่ได้
+#  - ยังไม่ตั้ง: ใช้ไฟล์ที่เจ้าของเซ็นไว้แล้วใน web/downloads/khaoaroi-food.apk ถ้าเนื้อหาตรงกับซอร์สทุกไฟล์
+#    ถ้าไม่มีหรือไม่ตรง จะได้ไฟล์ที่ยังไม่เซ็นในรุ่นทดสอบแทน (ไม่ใช่รุ่นล่าสุด) นำไปเซ็นแล้ววางที่ web/downloads แล้วรันอีกครั้ง
 name: Build APKs
 
 on:
@@ -59,20 +60,31 @@ jobs:
           mkdir -p ../out
           ls -l app/build/outputs/apk/food/release
 
-      - name: Publish the new version
-        if: env.KEYSTORE_B64 != ''
+      - name: Pick the signed file
         run: |
-          cp android/app/build/outputs/apk/food/release/app-food-release.apk out/khaoaroi-food.apk
+          B=android/app/build/outputs/apk/food/release
+          F=web/downloads/khaoaroi-food.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            cp "$B/app-food-release.apk" out/khaoaroi-food.apk
+            echo SIGNED=1 >> "$GITHUB_ENV"
+          elif [ -f "$F" ] && python3 android/tools/same_apk.py "$B/app-food-release-unsigned.apk" "$F"; then
+            cp "$F" out/khaoaroi-food.apk
+            echo SIGNED=1 >> "$GITHUB_ENV"
+          fi
+
+      - name: Publish the new version
+        if: env.SIGNED == '1'
+        run: |
           SIGNER="$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner"
           GOT="$("$SIGNER" verify --print-certs out/khaoaroi-food.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
           WANT="$(tr -d '[:space:]' < android/signing-cert.sha256)"
-          [ "$GOT" = "$WANT" ] || { echo "::error::กุญแจใน secrets ไม่ใช่ดอกเดียวกับรุ่นที่แจกไปแล้ว ผู้ใช้จะอัปเดตทับไม่ได้"; exit 1; }
+          [ "$GOT" = "$WANT" ] || { echo "::error::ไฟล์นี้ไม่ได้เซ็นด้วยกุญแจดอกเดียวกับรุ่นที่แจกไปแล้ว ผู้ใช้จะอัปเดตทับไม่ได้"; exit 1; }
           python3 android/tools/make_version.py out/khaoaroi-food.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v$APP_NAME/khaoaroi-food.apk" out/version.json
           gh release create "v$APP_NAME" --latest --target "$GITHUB_SHA" --title "srtc Food $APP_NAME" --notes "ติดตั้งไฟล์ khaoaroi-food.apk หรือกดอัปเดตจากในแอป" out/khaoaroi-food.apk out/version.json \
             || { gh release upload "v$APP_NAME" out/khaoaroi-food.apk out/version.json --clobber && gh release edit "v$APP_NAME" --latest; }
 
       - name: Keep the unsigned file
-        if: env.KEYSTORE_B64 == ''
+        if: env.SIGNED != '1'
         run: |
           cp android/app/build/outputs/apk/food/release/app-food-release-unsigned.apk out/khaoaroi-food-unsigned.apk
           cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" out/
@@ -86,7 +98,7 @@ jobs:
 
       # เว็บไซต์พร้อมไฟล์ .apk ในโฟลเดอร์ downloads อัปโหลดทั้งโฟลเดอร์นี้ขึ้นเซิร์ฟเวอร์ได้เลย
       - name: Add the APK to the website
-        if: env.KEYSTORE_B64 != ''
+        if: env.SIGNED == '1'
         run: mkdir -p web/downloads && cp out/khaoaroi-food.apk web/downloads/
 
       - name: Upload website

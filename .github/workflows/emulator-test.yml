@@ -1,4 +1,5 @@
-# ทดสอบแอปบน Android จำลอง (ทำงานเฉพาะสาขา test-*)
+# ทดสอบแอปบน Android จำลอง: เปิดแอป เรียกมิลิน สั่งข้าว และอัปเดตจากในแอป (ทำงานเฉพาะสาขาที่ชื่อขึ้นต้นด้วย test-)
+# ผลและภาพหน้าจออยู่ในรุ่นทดสอบชื่อ ci-update-test ดูเสร็จแล้ว push ข้อความ commit ที่มีคำว่า [cleanup] เพื่อลบรุ่นทดสอบทิ้ง
 name: Emulator test
 
 on:
@@ -9,7 +10,16 @@ permissions:
   contents: write
 
 jobs:
+  cleanup:
+    if: contains(github.event.head_commit.message, '[cleanup]')
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release delete ci-update-test --yes --cleanup-tag --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   emulator:
+    if: "!contains(github.event.head_commit.message, '[cleanup]')"
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
@@ -97,6 +107,7 @@ jobs:
 
   # ลองเส้นทางที่ GitHub เซ็นให้เอง ด้วยกุญแจชั่วคราวที่สร้างขึ้นตรงนี้ (คำสั่งเดียวกับใน build-apk.yml)
   signing:
+    if: "!contains(github.event.head_commit.message, '[cleanup]')"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

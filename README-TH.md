@@ -52,7 +52,13 @@ khaoaroi-srtc/
 3. ไปที่แท็บ **Actions** > **Build APKs** > **Run workflow** รอประมาณ 3 นาที
 4. เสร็จแล้วจะได้หน้า Releases ใหม่ที่มี `khaoaroi-food.apk` กับ `version.json` แอปที่ติดตั้งอยู่จะขึ้นหน้าต่าง **อัปเดต / ยกเลิก** เอง ส่วนลิงก์ดาวน์โหลดเดิมชี้มาที่รุ่นใหม่ทันที
 
-ถ้ายังไม่ได้ตั้งกุญแจ จะได้ไฟล์ที่ยังไม่เซ็นในหน้า Releases แบบ Pre-release (ชื่อ `unsigned-...`) ซึ่งติดตั้งไม่ได้จนกว่าจะนำไปเซ็น
+ถ้ายังไม่ได้ตั้งกุญแจใน GitHub จะได้ไฟล์ที่ยังไม่เซ็นในหน้า Releases แบบ Pre-release (ชื่อ `unsigned-...`) ให้เซ็นในเครื่องตัวเองก่อน วางไว้ที่ `web/downloads/khaoaroi-food.apk` แล้ว push และรัน workflow อีกครั้ง
+
+```bash
+java -jar apksigner.jar sign --ks srtc-food.jks --ks-key-alias srtcfood --out khaoaroi-food.apk khaoaroi-food-unsigned.apk
+```
+
+workflow จะสร้างแอปจากซอร์สเทียบกับไฟล์ที่เซ็นมาทุกไฟล์ และตรวจว่าเซ็นด้วยกุญแจดอกเดิม ก่อนปล่อยเป็นรุ่นล่าสุด
 
 ### ทางเลือก B: Android Studio
 

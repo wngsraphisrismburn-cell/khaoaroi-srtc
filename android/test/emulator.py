@@ -201,12 +201,8 @@ def main():
     check('เปลี่ยนขนาดตัวอักษรของเครื่องแล้วแอปไม่เด้ง', sh(f'pidof {PKG}') == pid, f'{pid} -> {sh(f"pidof {PKG}")}')
     p.connect()
     p.js(ERR)
-    p.until("!!document.querySelector('.demo-chip')", 30)
-    if p.until("!!document.querySelector('app-update-sheet .up')", 6):
-        p.js("document.querySelector('app-update-sheet .btn-outline').click()")
-        time.sleep(0.6)
-    p.js("document.querySelectorAll('.demo-chip')[0].click()")
-    check('เข้าสู่ระบบ', p.until("/\\/home$/.test(location.pathname)", 25), p.js('location.pathname'))
+    login(p)
+    # ถามอีกครั้งหลังแอปเปิดใหม่ไม่ได้ เพราะเพิ่งกดยกเลิกไป
     time.sleep(2)
     shot('03-home')
 
@@ -334,6 +330,16 @@ def main():
     landed(p, 9003, '16')
 
 
+def login(p):
+    """เข้าบัญชีทดลอง (บัญชีทดลองออกจากระบบเองทุกครั้งที่ปิดแอป)"""
+    p.until("!!document.querySelector('.demo-chip')", 30)
+    if p.until("!!document.querySelector('app-update-sheet .up')", 7):
+        p.js("document.querySelector('app-update-sheet .btn-outline').click()")
+        time.sleep(0.6)
+    p.js("document.querySelectorAll('.demo-chip')[0].click()")
+    check('เข้าสู่ระบบ', p.until("/\\/home$/.test(location.pathname)", 25), p.js('location.pathname'))
+
+
 def open_update(p):
     p.js("history.pushState({},'','/www/profile');dispatchEvent(new PopStateEvent('popstate'))")
     p.until("!!document.querySelector('[data-mi=row-update]')", 15)
@@ -376,9 +382,13 @@ def landed(p, code, name):
     p.js(ERR)
     time.sleep(6)
     shot(f'{name}-new-version')
-    check('ข้อมูลเดิมยังอยู่ (ยังเข้าสู่ระบบ และมิลินอยู่มุมเดิม)', p.js("!/login/.test(location.pathname)") is True and p.js("JSON.parse(localStorage.srtc_settings_v1||'{}').milin") is True, p.js('location.pathname'))
+    check('ข้อมูลเดิมในเครื่องยังอยู่ครบ', p.js("JSON.parse(localStorage.srtc_settings_v1||'{}').milin===true&&!!localStorage.srtc_mock_db_v2") is True, p.js("Object.keys(localStorage).join()"))
     check('ไม่ถามอัปเดตซ้ำเมื่อเป็นรุ่นล่าสุด', p.js("!document.querySelector('app-update-sheet .up')") is True, p.js('SRTCAndroid.appVersion()'))
     log('js errors', p.js('JSON.stringify(window.__errs||[])'))
+    login(p)
+    time.sleep(3)
+    check('มิลินยังอยู่ที่มุมเดิมหลังอัปเดต', p.js("!!document.querySelector('app-milin .fig')"))
+    shot(f'{name}-milin-back')
 
 
 try:
