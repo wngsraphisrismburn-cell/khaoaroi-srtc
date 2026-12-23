@@ -83,8 +83,9 @@ class Page:
     def js(self, code):
         try:
             r = self.eval(code)
-        except websocket.WebSocketTimeoutException:
-            log('page is busy, reconnecting')
+        except (websocket.WebSocketTimeoutException, websocket.WebSocketConnectionClosedException, ConnectionError) as e:
+            # หน้าเว็บถูกเปิดใหม่ (Android สร้างหน้าจอใหม่) หรือเครื่องจำลองช้า
+            log('reconnecting:', type(e).__name__)
             self.connect(20)
             r = self.eval(code)
         if 'exceptionDetails' in r:
@@ -166,6 +167,8 @@ def main():
     log('screen', sh('wm size'), sh('wm density'))
     log('tts', sh('settings get secure tts_default_synth'), sh('pm list packages | grep -i tts'))
     sh(f'am start -W -n {ACT}')
+    # หลังติดตั้งครั้งแรก Android มักสร้างหน้าจอใหม่หนึ่งครั้ง รอให้ผ่านก่อน
+    time.sleep(14)
     p = Page()
     check('เปิดแอปและต่อกับหน้าเว็บได้', p.connect())
     p.js(ERR)
