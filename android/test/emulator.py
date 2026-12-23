@@ -13,7 +13,11 @@ results = []
 
 
 def adb(*a, timeout=60, binary=False):
-    r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    try:
+        r = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        log('adb timeout', a[:4])
+        return b'' if binary else ''
     return r.stdout if binary else (r.stdout + r.stderr).decode('utf-8', 'replace').strip()
 
 
@@ -77,10 +81,18 @@ class Page:
                 return m.get('result', m)
 
     def js(self, code):
-        r = self.cmd('Runtime.evaluate', expression=code, awaitPromise=True, returnByValue=True, userGesture=True)
+        try:
+            r = self.eval(code)
+        except websocket.WebSocketTimeoutException:
+            log('page is busy, reconnecting')
+            self.connect(20)
+            r = self.eval(code)
         if 'exceptionDetails' in r:
             return 'JS ERROR ' + json.dumps(r['exceptionDetails'].get('exception', {}).get('description', ''))[:300]
         return r.get('result', {}).get('value')
+
+    def eval(self, code):
+        return self.cmd('Runtime.evaluate', expression=code, awaitPromise=True, returnByValue=True, userGesture=True)
 
     def until(self, code, sec=20, every=0.25):
         end = time.time() + sec
@@ -91,9 +103,8 @@ class Page:
         return False
 
     def type(self, text):
-        for ch in text:
-            self.cmd('Input.insertText', text=ch)
-            time.sleep(0.06)
+        self.cmd('Input.insertText', text=text)
+        time.sleep(0.3)
 
 
 def ui_nodes():
@@ -153,6 +164,7 @@ def main():
     log(adb('install', '-r', ONE, timeout=240))
     check('ติดตั้งรุ่น 9001', version() == 9001, version())
     log('webview', sh('dumpsys webviewupdate | grep -i "current webview"'))
+    log('screen', sh('wm size'), sh('wm density'))
     log('tts', sh('settings get secure tts_default_synth'), sh('pm list packages | grep -i tts'))
     sh(f'am start -W -n {ACT}')
     p = Page()
