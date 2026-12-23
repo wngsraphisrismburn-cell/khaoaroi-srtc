@@ -7,8 +7,10 @@ import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -53,6 +55,9 @@ import java.util.Map;
  *  - site()                        ที่อยู่เว็บไซต์ข้าวอร่อย (ตั้งใน res/values/strings.xml)
  *  - theme("dark" | "light")       เปลี่ยนสีแถบสถานะและแถบนำทางให้ตรงกับธีมของแอป
  *  - bar("#RRGGBB" | "")           สีพื้นหลังแถบสถานะของหน้าที่เปิดอยู่ (หน้าที่มีหัวสีม่วง) "" = กลับไปใช้สีตามธีม
+ *  - sayState/say/hush/sayInstall  เสียงพูดของมิลิน (ดู Speaker.java)
+ *  - appVersion/updateCheck/updateStart/updateCancel/updateAllow  อัปเดตแอปจากในแอป (ดู Updater.java)
+ * ปุ่มย้อนกลับของเครื่อง: ถามหน้าเว็บก่อนผ่าน window.srtcBack() (เช่น ปิดกล่องคุยที่เปิดอยู่)
  *
  * กล้อง: หน้าสแกน QR ขอกล้องผ่าน getUserMedia แอปให้สิทธิ์เฉพาะหน้าของแอปเอง (ขอสิทธิ์ CAMERA จากผู้ใช้ก่อนครั้งแรก)
  */
@@ -74,6 +79,8 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingCamera;
     private boolean lightTheme = false;
     private String appHost;
+    private Speaker speaker;
+    private Updater updater;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -102,6 +109,12 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " KhaoAroiApp/2.0");
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
+        speaker = new Speaker(this, this::js);
+        updater = new Updater(this, this::js);
+        // ตรวจหน้าเว็บด้วยเครื่องมือของ Chrome ได้เฉพาะไฟล์ที่สร้างไว้ทดสอบ (debug) เท่านั้น
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
+        // ปุ่มเพิ่มลดเสียงของเครื่องปรับเสียงมิลินและเสียงในแอป
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
         web.addJavascriptInterface(new Bridge(), "SRTCAndroid");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
@@ -162,6 +175,8 @@ public class MainActivity extends Activity {
 
     /** สีพื้นหลังหลังแถบระบบ และสีไอคอนบนแถบ ให้ตรงกับธีมมืดหรือสว่างของแอป (แถบสถานะใช้สีที่หน้าเว็บขอ ถ้ามี) */
     private void applyBars() {
+        // หน้าเว็บอาจเรียกมาหลังหน้าจอนี้ถูกปิดไปแล้ว (เช่น ผู้ใช้เปลี่ยนขนาดตัวอักษรของเครื่องแล้ว Android สร้างหน้าจอใหม่)
+        if (web == null) return;
         int bg = getColor(lightTheme ? R.color.app_bg_light : R.color.app_bg);
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
@@ -232,6 +247,58 @@ public class MainActivity extends Activity {
                 applyBars();
             });
         }
+
+        @JavascriptInterface
+        public String sayState() {
+            return speaker.state();
+        }
+
+        @JavascriptInterface
+        public boolean say(String id, String text, float rate, float pitch, float volume) {
+            return speaker.say(id, text, rate, pitch, volume);
+        }
+
+        @JavascriptInterface
+        public void hush() {
+            speaker.hush();
+        }
+
+        @JavascriptInterface
+        public void sayInstall() {
+            runOnUiThread(() -> speaker.install());
+        }
+
+        @JavascriptInterface
+        public String appVersion() {
+            return updater.installed();
+        }
+
+        @JavascriptInterface
+        public void updateCheck() {
+            updater.check();
+        }
+
+        @JavascriptInterface
+        public void updateStart() {
+            updater.start();
+        }
+
+        @JavascriptInterface
+        public void updateCancel() {
+            updater.cancel();
+        }
+
+        @JavascriptInterface
+        public void updateAllow() {
+            runOnUiThread(() -> updater.allow());
+        }
+    }
+
+    /** เรียกฟังก์ชันในหน้าเว็บของแอปเอง */
+    private void js(String code) {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(code, null);
+        });
     }
 
     private boolean saveFile(String name, String base64, String mime) {
@@ -321,6 +388,7 @@ public class MainActivity extends Activity {
         if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
         if (n.endsWith(".webp")) return "image/webp";
         if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".mp4")) return "video/mp4";
         if (n.endsWith(".woff2")) return "font/woff2";
         if (n.endsWith(".ics")) return "text/calendar";
         if (n.endsWith(".csv")) return "text/csv";
@@ -439,22 +507,33 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
-        } else {
+        if (web == null) {
             super.onBackPressed();
+            return;
         }
+        web.evaluateJavascript("(function(){try{return !!(window.srtcBack&&window.srtcBack())}catch(e){return false}})()", used -> {
+            if ("true".equals(used) || web == null) return;
+            if (web.canGoBack()) web.goBack();
+            else leave();
+        });
+    }
+
+    private void leave() {
+        super.onBackPressed();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        speaker.resume();
+        updater.resume();
     }
 
     @Override
     protected void onPause() {
         if (web != null) web.onPause();
+        speaker.hush();
         super.onPause();
     }
 
@@ -466,6 +545,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        speaker.destroy();
+        updater.close();
         if (web != null) {
             root.removeView(web);
             web.destroy();

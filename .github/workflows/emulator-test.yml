@@ -1,0 +1,142 @@
+# ทดสอบแอปบน Android จำลอง: เปิดแอป เรียกมิลิน สั่งข้าว และอัปเดตจากในแอป (ทำงานเฉพาะสาขาที่ชื่อขึ้นต้นด้วย test-)
+# ผลและภาพหน้าจออยู่ในรุ่นทดสอบชื่อ ci-update-test ดูเสร็จแล้ว push ข้อความ commit ที่มีคำว่า [cleanup] เพื่อลบรุ่นทดสอบทิ้ง
+name: Emulator test
+
+on:
+  push:
+    branches: ['test-*']
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: contains(github.event.head_commit.message, '[cleanup]')
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release delete ci-update-test --yes --cleanup-tag --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  emulator:
+    if: "!contains(github.event.head_commit.message, '[cleanup]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      TAG: ci-update-test
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build two debug versions and one unsigned release
+        working-directory: android
+        env:
+          GITHUB_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p ../out
+          export SRTC_UPDATE_FEED="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/version.json"
+          # ใส่ [second] ในข้อความ commit = ทดสอบเฉพาะการติดตั้งเงียบ (Android 12 ขึ้นไป) ให้เร็วขึ้น
+          case "$GITHUB_COMMIT_MESSAGE" in *'[second]'*) ;; *) export SRTC_UPDATE_ASK=1 ;; esac
+          SRTC_VERSION_CODE=9001 SRTC_VERSION_NAME=9.0.1 gradle --no-daemon assembleFoodDebug
+          cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/one.apk
+          unset SRTC_UPDATE_ASK
+          SRTC_VERSION_CODE=9002 SRTC_VERSION_NAME=9.0.2 gradle --no-daemon assembleFoodDebug
+          cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/two.apk
+          SRTC_VERSION_CODE=9003 SRTC_VERSION_NAME=9.0.3 gradle --no-daemon assembleFoodDebug
+          cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/three.apk
+          unset SRTC_UPDATE_FEED
+          SRTC_UNSIGNED=1 gradle --no-daemon assembleFoodRelease
+          cp app/build/outputs/apk/food/release/app-food-release-unsigned.apk ../out/khaoaroi-food-unsigned.apk
+          cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" ../out/
+          ls -l ../out
+
+      - name: Put the newer version on a test release
+        run: |
+          mkdir -p out/next
+          python3 android/tools/make_version.py out/two.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/two.apk" out/version.json 9002 9.0.2
+          python3 android/tools/make_version.py out/three.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/three.apk" out/next/version.json 9003 9.0.3
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          sleep 3
+          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title 'ทดสอบระบบอัปเดต (ลบได้)' --notes 'ไฟล์ทดสอบอัตโนมัติ ไม่ใช่รุ่นที่ให้ใช้งาน' out/two.apk out/three.apk out/version.json out/khaoaroi-food-unsigned.apk out/apksigner.jar
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start emulator
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          IMG='system-images;android-34;google_apis;x86_64'
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          echo no | avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
+          printf 'hw.ramSize=3072\nhw.keyboard=no\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/phone.avd/config.ini
+          nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none -cores 3 > emulator.log 2>&1 &
+          timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          adb shell settings put secure show_ime_with_hard_keyboard 1
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global package_verifier_user_consent -1
+          adb shell settings put global verifier_verify_adb_installs 0
+          adb shell wm size 720x1600
+          adb shell wm density 280
+          adb shell getprop ro.build.version.release
+          # รอให้บริการของ Google ในเครื่องจำลองอัปเดตตัวเองให้เสร็จก่อน ไม่อย่างนั้นจะปิดแอปอื่นไปด้วย
+          sleep 150
+
+      - name: Run the test
+        env:
+          ONLY: ${{ contains(github.event.head_commit.message, '[second]') && 'second' || '' }}
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          python3 -m pip install --quiet websocket-client
+          timeout 1200 python3 android/test/emulator.py out/shots out/one.apk out/next/version.json 2>&1 | tee out/test.log
+
+      - name: Keep the screenshots
+        if: always()
+        run: |
+          mkdir -p out/shots
+          cp out/test.log emulator.log out/shots/ 2>/dev/null || true
+          (cd out && zip -qr shots.zip shots)
+          gh release upload "$TAG" out/shots.zip --clobber
+
+  # ลองเส้นทางที่ GitHub เซ็นให้เอง ด้วยกุญแจชั่วคราวที่สร้างขึ้นตรงนี้ (คำสั่งเดียวกับใน build-apk.yml)
+  signing:
+    if: "!contains(github.event.head_commit.message, '[cleanup]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Sign with a throwaway key
+        run: |
+          keytool -genkeypair -keystore k.p12 -storetype PKCS12 -alias srtcfood -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=test' -storepass throwaway1 -keypass throwaway1
+          KEYSTORE_B64="$(base64 -w0 k.p12)"
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/srtc.jks"
+          export SRTC_KEYSTORE="$RUNNER_TEMP/srtc.jks" SRTC_KEYSTORE_PASSWORD=throwaway1 SRTC_KEY_ALIAS=srtcfood SRTC_KEY_PASSWORD=throwaway1
+          (cd android && gradle --no-daemon assembleFoodRelease)
+          mkdir -p out && cp android/app/build/outputs/apk/food/release/app-food-release.apk out/khaoaroi-food.apk
+          SIGNER="$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner"
+          GOT="$("$SIGNER" verify --print-certs out/khaoaroi-food.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+          WANT="$(keytool -exportcert -keystore k.p12 -storepass throwaway1 -alias srtcfood | sha256sum | cut -d' ' -f1)"
+          echo "got $GOT want $WANT"; [ "$GOT" = "$WANT" ]
+          [ "$GOT" != "$(tr -d '[:space:]' < android/signing-cert.sha256)" ] && echo 'a different key is refused, as intended'
+          python3 android/tools/make_version.py out/khaoaroi-food.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v2.7.0/khaoaroi-food.apk" out/version.json

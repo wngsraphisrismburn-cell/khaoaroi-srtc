@@ -2,8 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
-// กุญแจเซ็นแอป (ไม่บังคับ): ตั้งตัวแปรเหล่านี้แล้วแอปที่สร้างทุกครั้งจะเซ็นด้วยกุญแจเดียวกัน อัปเดตทับของเดิมได้
-// ถ้าไม่ตั้ง จะเซ็นด้วยกุญแจทดสอบ (debug) ของเครื่องที่สร้าง
+// กุญแจเซ็นแอป: ทุกรุ่นที่แจกต้องเซ็นด้วยกุญแจดอกเดียวกัน ไม่อย่างนั้นอัปเดตในแอปจะติดตั้งทับของเดิมไม่ได้
+// ถ้าไม่ตั้งตัวแปรเหล่านี้ จะเซ็นด้วยกุญแจทดสอบ (debug) ของเครื่องที่สร้าง ใช้ลองในเครื่องตัวเองเท่านั้น ห้ามแจก
 def keystorePath = System.getenv('SRTC_KEYSTORE')
 
 android {
@@ -14,8 +14,15 @@ android {
         applicationId 'th.ac.srtc.khaoaroi'
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName '2.6.1'
+        versionCode((System.getenv('SRTC_VERSION_CODE') ?: '10') as int)
+        versionName System.getenv('SRTC_VERSION_NAME') ?: '2.7.0'
+
+        // แหล่งอัปเดตในแอป: version.json ของรุ่นล่าสุดในหน้า Releases (SRTC_UPDATE_FEED ใช้ตอนทดสอบเท่านั้น)
+        def releases = 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/'
+        resValue 'string', 'update_source', releases + 'download/'
+        // ให้ Android ถามยืนยันก่อนติดตั้งเสมอ (ใช้ทดสอบเส้นทางของ Android รุ่นเก่ากว่า 12)
+        resValue 'bool', 'update_ask', System.getenv('SRTC_UPDATE_ASK') ? 'true' : 'false'
+        resValue 'string', 'update_feed', System.getenv('SRTC_UPDATE_FEED') ?: releases + 'latest/download/version.json'
     }
 
     flavorDimensions 'app'
@@ -50,7 +57,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig keystorePath ? signingConfigs.release : signingConfigs.debug
+            // SRTC_UNSIGNED: ให้ได้ไฟล์ที่ยังไม่เซ็น เพื่อนำไปเซ็นด้วยกุญแจถาวรภายหลัง
+            signingConfig keystorePath ? signingConfigs.release : (System.getenv('SRTC_UNSIGNED') ? null : signingConfigs.debug)
         }
     }
 

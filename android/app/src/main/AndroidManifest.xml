@@ -9,6 +9,17 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
+    <!-- อัปเดตแอปจากในแอป: ดาวน์โหลดรุ่นใหม่แล้วให้ Android ติดตั้งทับ (Android ถามผู้ใช้ก่อนเสมอในครั้งแรก) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- เสียงพูดของมิลิน: มองเห็นเครื่องอ่านข้อความที่ติดตั้งในมือถือ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
