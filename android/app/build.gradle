@@ -20,6 +20,8 @@ android {
         // แหล่งอัปเดตในแอป: version.json ของรุ่นล่าสุดในหน้า Releases (SRTC_UPDATE_FEED ใช้ตอนทดสอบเท่านั้น)
         def releases = 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/'
         resValue 'string', 'update_source', releases + 'download/'
+        // ให้ Android ถามยืนยันก่อนติดตั้งเสมอ (ใช้ทดสอบเส้นทางของ Android รุ่นเก่ากว่า 12)
+        resValue 'bool', 'update_ask', System.getenv('SRTC_UPDATE_ASK') ? 'true' : 'false'
         resValue 'string', 'update_feed', System.getenv('SRTC_UPDATE_FEED') ?: releases + 'latest/download/version.json'
     }
 

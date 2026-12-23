@@ -6,6 +6,7 @@ PKG = 'th.ac.srtc.khaoaroi.food'
 ACT = PKG + '/th.ac.srtc.khaoaroi.MainActivity'
 OUT = sys.argv[1]
 ONE = sys.argv[2]
+NEXT = sys.argv[3]
 os.makedirs(OUT, exist_ok=True)
 T0 = time.time()
 results = []
@@ -129,6 +130,20 @@ def ask(p, text):
     p.js("document.querySelector('.say form,form.say,.say').requestSubmit?document.querySelector('.say form,form.say,.say').requestSubmit():document.querySelector('.say button').click()")
 
 
+BOX = []
+
+
+def tap(p, sel):
+    """แตะด้วยนิ้วจริงตรงกลางของปุ่ม (ผ่านระบบอินพุตของ Android)"""
+    if not BOX:
+        sh('uiautomator dump /sdcard/u.xml')
+        m = re.search(r'class="android.webkit.WebView"[^>]*bounds="\[(\d+),(\d+)\]', adb('exec-out', 'cat', '/sdcard/u.xml'))
+        BOX.extend([int(m.group(1)), int(m.group(2))] if m else [0, 128])
+        log('webview at', BOX)
+    x, y = json.loads(p.js(f"(()=>{{const r=document.querySelector({json.dumps(sel)}).getBoundingClientRect();return JSON.stringify([(r.left+r.width/2)*devicePixelRatio,(r.top+r.height/2)*devicePixelRatio])}})()"))
+    sh(f'input tap {round(BOX[0] + x)} {round(BOX[1] + y)}')
+
+
 def quiet(p, sec=45):
     time.sleep(1)
     return p.until("!document.querySelector('app-milin .bar')&&!document.querySelector('.vn.live')&&!document.querySelector('.dots')", sec)
@@ -167,17 +182,20 @@ def main():
     log('speech state', p.js('SRTCAndroid.sayState()'))
     p.js("document.querySelector('[data-mi=search-pill]').click()")
     time.sleep(1.2)
-    p.js("document.querySelector('input[type=search]').focus()")
-    time.sleep(0.8)
-    shot('04-hint')
-    p.type('มิลิน')
+    tap(p, 'input[type=search]')
+    time.sleep(2.5)
+    shot('04-keyboard-hint')
+    log('innerHeight with keyboard', p.js('innerHeight'), sh('dumpsys input_method | grep -m1 mInputShown'))
+    sh('input text milin')
     t = time.time()
     got = p.until("!!document.querySelector('app-milin .veil.on')", 12, 0.1)
     check('พิมพ์ มิลิน แล้วปรากฏตัว', got, f'{time.time() - t:.1f}s')
-    for i in range(7):
+    check('คำใบ้ไม่ค้างอยู่ตอนปรากฏตัว', p.js("!document.querySelector('app-milin-hint .hint')"))
+    for i in range(9):
         shot(f'05-enter-{i}')
         time.sleep(0.35)
     log('clip', p.js("(()=>{const c=document.querySelectorAll('app-milin .fig canvas');return [...c].map(x=>x.className+':'+x.width+'x'+x.height).join(' ')})()"))
+    log('figure', p.js("(()=>{const r=document.querySelector('app-milin .fig').getBoundingClientRect();return [innerWidth,innerHeight,Math.round(r.left+r.width/2),Math.round(r.top+r.height/2),Math.round(r.width)].join()})()"))
     check('ย่อลงมุมขวาแล้วเปิดกล่องคุย', p.until("!!document.querySelector('.mi-chat')", 30))
     time.sleep(1.5)
     shot('06-chat')
@@ -198,6 +216,19 @@ def main():
     ev = p.js('__say.join(",")')
     log('speech events', ev, '| text mode', p.js("!!document.querySelector('.mi-chat .txt,.mi-chat .bub')"))
     check('มีเสียงพูด หรือแสดงข้อความแทนเมื่อเครื่องไม่มีเสียงไทย', ('done' in (ev or '')) if st == 'ready' else True, f'{st} | {ev}')
+
+    # พิมพ์คุยด้วยแป้นพิมพ์บนจอ
+    tap(p, '.say input')
+    time.sleep(2.2)
+    shot('07-chat-keyboard')
+    sh('input text hello')
+    time.sleep(0.6)
+    sh('input keyevent 66')
+    time.sleep(2.5)
+    shot('07-chat-sent')
+    quiet(p)
+    sh('input keyevent 111')
+    time.sleep(1)
 
     # สั่งข้าว: บินไปกดให้จริง
     ask(p, 'ครัวป้าแดง กะเพราหมูสับไข่ดาว 2 จาน')
@@ -226,12 +257,8 @@ def main():
     fps = p.js("new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<2000?requestAnimationFrame(f):r(Math.round(n/2))};f()})")
     log('fps with Milin docked', fps)
 
-    # อัปเดตจากในแอป
-    sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES default')
-    p.js("history.pushState({},'','/www/profile');dispatchEvent(new PopStateEvent('popstate'))")
-    p.until("!!document.querySelector('[data-mi=row-update]')", 15)
-    p.js("document.querySelector('[data-mi=row-update]').click()")
-    check('เปิดหน้าต่างอัปเดตจากโปรไฟล์', p.until("!!document.querySelector('app-update-sheet .up')", 20))
+    # ---------- อัปเดต รอบที่ 1: Android ถามยืนยัน (เหมือน Android 8 ถึง 11) ----------
+    open_update(p)
     p.js("document.querySelector('app-update-sheet .btn-primary').click()")
     ok = p.until("/เปิดสิทธิ์/.test(document.querySelector('app-update-sheet .up').innerText)", 10)
     time.sleep(0.6)
@@ -240,40 +267,81 @@ def main():
     p.js("document.querySelector('app-update-sheet .btn-primary').click()")
     time.sleep(3)
     shot('11-settings')
-    log('settings on top:', sh('dumpsys activity activities | grep -m1 -i topResumedActivity'))
+    check('เปิดหน้าให้สิทธิ์ของ Android', 'settings' in sh('dumpsys activity activities | grep -i topResumedActivity').lower())
     sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES allow')
     sh('input keyevent 4')
-    time.sleep(1.2)
-    seen = ''
-    for i in range(80):
-        t = p.js("(document.querySelector('app-update-sheet .up h3')||{}).innerText") if sh(f'pidof {PKG}') else None
-        if t and t != seen:
-            seen = t
-            log('step:', t)
-            shot(f'12-step-{i:02d}')
-        if t and ('รอการยืนยัน' in t or 'ไม่สำเร็จ' in t):
-            break
-        time.sleep(0.25)
-    log('error text', p.js("(document.querySelector('app-update-sheet .err')||{}).innerText"))
+    watch(p, '12-ask', ('รอการยืนยัน', 'ไม่สำเร็จ'))
     time.sleep(2)
     shot('13-android-confirm')
     log('dialog', [n[0] for n in ui_nodes() if n[0]][:12])
     tapped = tap_ui({'update', 'install', 'อัปเดต', 'ติดตั้ง'}, 30)
     check('Android ถามยืนยันการอัปเดต', tapped, tapped)
     p.close()
+    landed(p, 9002, '14')
+
+    # ---------- รอบที่ 2: ติดตั้งเงียบ (Android 12 ขึ้นไป) และแอปถูกปิดตอนไปเปิดสิทธิ์ (Android 11) ----------
+    log(subprocess.run(['gh', 'release', 'upload', os.environ['TAG'], NEXT, '--clobber'], capture_output=True, text=True))
+    sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES default')
+    open_update(p)
+    log('sheet', p.js("document.querySelector('app-update-sheet .up').innerText"))
+    p.js("document.querySelector('app-update-sheet .btn-primary').click()")
+    p.until("/เปิดสิทธิ์/.test(document.querySelector('app-update-sheet .up').innerText)", 10)
+    p.js("document.querySelector('app-update-sheet .btn-primary').click()")
+    time.sleep(2)
+    p.close()
+    sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES allow')
+    sh(f'am force-stop {PKG}')
+    time.sleep(1)
+    sh(f'am start -W -n {ACT}')
+    check('เปิดแอปกลับมาหลังถูกปิด', p.connect())
+    seen = watch(p, '15-quiet', ('กำลังปิดแอป', 'ไม่สำเร็จ', 'รอการยืนยัน'), 60)
+    check('ทำต่อเองหลังได้สิทธิ์ และบอกก่อนปิดแอป', any('กำลังปิดแอป' in x for x in seen), seen)
+    p.close()
+    landed(p, 9003, '16')
+
+
+def open_update(p):
+    p.js("history.pushState({},'','/www/profile');dispatchEvent(new PopStateEvent('popstate'))")
+    p.until("!!document.querySelector('[data-mi=row-update]')", 15)
+    if p.js("!!document.querySelector('app-update-sheet .up')") is not True:
+        p.js("document.querySelector('[data-mi=row-update]').click()")
+    check('เปิดหน้าต่างอัปเดตจากโปรไฟล์', p.until("!!document.querySelector('app-update-sheet .up')", 20))
+
+
+def watch(p, name, stop, sec=40):
+    seen = []
+    end = time.time() + sec
+    while time.time() < end:
+        try:
+            t = p.js("(document.querySelector('app-update-sheet .up h3')||{}).innerText")
+        except Exception as e:
+            log('page closed', type(e).__name__)
+            break
+        if t and (not seen or t != seen[-1]):
+            seen.append(t)
+            log('step:', t)
+            shot(f'{name}-{len(seen)}')
+        if t and any(x in t for x in stop):
+            break
+        time.sleep(0.12)
+    return seen
+
+
+def landed(p, code, name):
     for _ in range(60):
-        if version() == 9002:
+        if version() == code:
             break
         time.sleep(1)
-    check('ติดตั้งทับเป็นรุ่น 9002 โดยไม่ต้องลบแอป', version() == 9002, version())
+    check(f'ติดตั้งทับเป็นรุ่น {code} โดยไม่ต้องลบแอป', version() == code, version())
     time.sleep(3)
-    shot('14-after-install')
+    shot(f'{name}-after-install')
     sh(f'am start -W -n {ACT}')
     time.sleep(3)
     check('เปิดรุ่นใหม่ได้', p.connect())
-    time.sleep(4)
-    shot('15-new-version')
-    check('ข้อมูลเดิมยังอยู่ (ยังเข้าสู่ระบบ และมิลินอยู่มุมเดิม)', p.js("!/login/.test(location.pathname)") is True and 'true' in str(p.js("JSON.parse(localStorage.srtc_settings_v1||'{}').milin")).lower(), p.js('location.pathname'))
+    p.js(ERR)
+    time.sleep(6)
+    shot(f'{name}-new-version')
+    check('ข้อมูลเดิมยังอยู่ (ยังเข้าสู่ระบบ และมิลินอยู่มุมเดิม)', p.js("!/login/.test(location.pathname)") is True and p.js("JSON.parse(localStorage.srtc_settings_v1||'{}').milin") is True, p.js('location.pathname'))
     check('ไม่ถามอัปเดตซ้ำเมื่อเป็นรุ่นล่าสุด', p.js("!document.querySelector('app-update-sheet .up')") is True, p.js('SRTCAndroid.appVersion()'))
     log('js errors', p.js('JSON.stringify(window.__errs||[])'))
 

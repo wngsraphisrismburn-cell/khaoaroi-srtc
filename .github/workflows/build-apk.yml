@@ -1,11 +1,11 @@
-# สร้างไฟล์ .apk ของแอป srtc Food บนเครื่องของ GitHub (เว็บไซต์ให้ดาวน์โหลดแอปนี้แอปเดียว)
-# กดรันเองได้ที่แท็บ Actions > Build APKs > Run workflow หรือรันเองอัตโนมัติเมื่อ push แท็ก เช่น v2.0.0
+# สร้างไฟล์ .apk ของแอป srtc Food และปล่อยรุ่นใหม่ (เว็บไซต์ให้ดาวน์โหลดแอปนี้แอปเดียว)
+# กดรันที่แท็บ Actions > Build APKs > Run workflow
+#  - ตั้ง secret ของกุญแจเซ็นไว้แล้ว: เซ็นและปล่อยรุ่นใหม่ให้เลย แอปที่ติดตั้งอยู่จะขึ้นหน้าต่างให้อัปเดตเอง
+#  - ยังไม่ตั้ง: ได้ไฟล์ที่ยังไม่เซ็นในรุ่นทดสอบ ไม่ใช่รุ่นล่าสุด เพราะไฟล์ที่เซ็นด้วยกุญแจดอกอื่นติดตั้งทับของเดิมไม่ได้
 name: Build APKs
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 permissions:
   contents: write
@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_B64: ${{ secrets.SRTC_KEYSTORE_BASE64 }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +28,19 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      # ไม่บังคับ: ถ้าตั้ง secret ชื่อ SRTC_KEYSTORE_BASE64 ไว้ แอปทุกเวอร์ชันจะเซ็นด้วยกุญแจเดียวกัน ติดตั้งทับของเดิมได้
+      # เลขรุ่นใน build.gradle ต้องตรงกับ version.json ที่มากับหน้าแอป ไม่อย่างนั้นแอปจะถามให้อัปเดตไม่รู้จบ
+      - name: Check the version numbers
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          import json, re
+          v = json.load(open('android/app/src/food/assets/www/version.json', encoding='utf-8'))
+          g = open('android/app/build.gradle', encoding='utf-8').read()
+          code = int(re.search(r"SRTC_VERSION_CODE'\) \?: '(\d+)'", g).group(1))
+          name = re.search(r"SRTC_VERSION_NAME'\) \?: '([\d.]+)'", g).group(1)
+          assert (code, name) == (v['versionCode'], v['versionName']), f'build.gradle = {code} {name}, version.json = {v["versionCode"]} {v["versionName"]}'
+          print(f'APP_NAME={name}')
+          PY
+
       - name: Prepare signing key
         if: env.KEYSTORE_B64 != ''
         run: |
@@ -40,14 +53,30 @@ jobs:
           SRTC_KEYSTORE_PASSWORD: ${{ secrets.SRTC_KEYSTORE_PASSWORD }}
           SRTC_KEY_ALIAS: ${{ secrets.SRTC_KEY_ALIAS }}
           SRTC_KEY_PASSWORD: ${{ secrets.SRTC_KEY_PASSWORD }}
-        run: gradle --no-daemon assembleFoodRelease
-
-      - name: Collect APK files
         run: |
-          mkdir -p out web/downloads
+          [ -n "$KEYSTORE_B64" ] || export SRTC_UNSIGNED=1
+          gradle --no-daemon assembleFoodRelease
+          mkdir -p ../out
+          ls -l app/build/outputs/apk/food/release
+
+      - name: Publish the new version
+        if: env.KEYSTORE_B64 != ''
+        run: |
           cp android/app/build/outputs/apk/food/release/app-food-release.apk out/khaoaroi-food.apk
-          cp out/*.apk web/downloads/
-          ls -l out
+          SIGNER="$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner"
+          GOT="$("$SIGNER" verify --print-certs out/khaoaroi-food.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)"
+          WANT="$(tr -d '[:space:]' < android/signing-cert.sha256)"
+          [ "$GOT" = "$WANT" ] || { echo "::error::กุญแจใน secrets ไม่ใช่ดอกเดียวกับรุ่นที่แจกไปแล้ว ผู้ใช้จะอัปเดตทับไม่ได้"; exit 1; }
+          python3 android/tools/make_version.py out/khaoaroi-food.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/v$APP_NAME/khaoaroi-food.apk" out/version.json
+          gh release create "v$APP_NAME" --latest --target "$GITHUB_SHA" --title "srtc Food $APP_NAME" --notes "ติดตั้งไฟล์ khaoaroi-food.apk หรือกดอัปเดตจากในแอป" out/khaoaroi-food.apk out/version.json \
+            || { gh release upload "v$APP_NAME" out/khaoaroi-food.apk out/version.json --clobber && gh release edit "v$APP_NAME" --latest; }
+
+      - name: Keep the unsigned file
+        if: env.KEYSTORE_B64 == ''
+        run: |
+          cp android/app/build/outputs/apk/food/release/app-food-release-unsigned.apk out/khaoaroi-food-unsigned.apk
+          cp "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)lib/apksigner.jar" out/
+          gh release create "unsigned-$GITHUB_RUN_NUMBER" --prerelease --latest=false --target "$GITHUB_SHA" --title "srtc Food $APP_NAME (ยังไม่เซ็น)" --notes "ไฟล์นี้ยังติดตั้งไม่ได้ ต้องเซ็นด้วยกุญแจถาวรก่อน" out/khaoaroi-food-unsigned.apk out/apksigner.jar
 
       - name: Upload APK files
         uses: actions/upload-artifact@v4
@@ -56,17 +85,12 @@ jobs:
           path: out/*.apk
 
       # เว็บไซต์พร้อมไฟล์ .apk ในโฟลเดอร์ downloads อัปโหลดทั้งโฟลเดอร์นี้ขึ้นเซิร์ฟเวอร์ได้เลย
-      - name: Upload website with APK files
+      - name: Add the APK to the website
+        if: env.KEYSTORE_B64 != ''
+        run: mkdir -p web/downloads && cp out/khaoaroi-food.apk web/downloads/
+
+      - name: Upload website
         uses: actions/upload-artifact@v4
         with:
           name: khaoaroi-website
           path: web
-
-      # แนบไฟล์ .apk ไว้ที่หน้า Releases ของ repository ด้วย ดาวน์โหลดลงมือถือได้จากลิงก์ตรง ๆ ไม่ต้องแตก zip
-      - name: Attach to release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('apk-{0}', github.run_number) }}
-          name: ${{ startsWith(github.ref, 'refs/tags/') && format('srtc Food {0}', github.ref_name) || 'srtc Food (apk)' }}
-          make_latest: true
-          files: out/*.apk

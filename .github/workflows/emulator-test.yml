@@ -32,10 +32,12 @@ jobs:
         run: |
           mkdir -p ../out
           export SRTC_UPDATE_FEED="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/version.json"
-          SRTC_VERSION_CODE=9001 SRTC_VERSION_NAME=9.0.1 gradle --no-daemon assembleFoodDebug
+          SRTC_UPDATE_ASK=1 SRTC_VERSION_CODE=9001 SRTC_VERSION_NAME=9.0.1 gradle --no-daemon assembleFoodDebug
           cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/one.apk
           SRTC_VERSION_CODE=9002 SRTC_VERSION_NAME=9.0.2 gradle --no-daemon assembleFoodDebug
           cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/two.apk
+          SRTC_VERSION_CODE=9003 SRTC_VERSION_NAME=9.0.3 gradle --no-daemon assembleFoodDebug
+          cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/three.apk
           unset SRTC_UPDATE_FEED
           SRTC_UNSIGNED=1 gradle --no-daemon assembleFoodRelease
           cp app/build/outputs/apk/food/release/app-food-release-unsigned.apk ../out/khaoaroi-food-unsigned.apk
@@ -44,10 +46,12 @@ jobs:
 
       - name: Put the newer version on a test release
         run: |
+          mkdir -p out/next
           python3 android/tools/make_version.py out/two.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/two.apk" out/version.json 9002 9.0.2
+          python3 android/tools/make_version.py out/three.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/three.apk" out/next/version.json 9003 9.0.3
           gh release delete "$TAG" --yes --cleanup-tag || true
           sleep 3
-          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title 'ทดสอบระบบอัปเดต (ลบได้)' --notes 'ไฟล์ทดสอบอัตโนมัติ ไม่ใช่รุ่นที่ให้ใช้งาน' out/two.apk out/version.json out/khaoaroi-food-unsigned.apk out/apksigner.jar
+          gh release create "$TAG" --prerelease --latest=false --target "$GITHUB_SHA" --title 'ทดสอบระบบอัปเดต (ลบได้)' --notes 'ไฟล์ทดสอบอัตโนมัติ ไม่ใช่รุ่นที่ให้ใช้งาน' out/two.apk out/three.apk out/version.json out/khaoaroi-food-unsigned.apk out/apksigner.jar
 
       - name: Enable KVM
         run: |
@@ -63,9 +67,10 @@ jobs:
           IMG='system-images;android-34;google_apis;x86_64'
           yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
-          printf 'hw.ramSize=4096\nhw.keyboard=yes\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/phone.avd/config.ini
+          printf 'hw.ramSize=4096\nhw.keyboard=no\ndisk.dataPartition.size=6G\n' >> ~/.android/avd/phone.avd/config.ini
           nohup emulator -avd phone -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -camera-front none -cores 4 > emulator.log 2>&1 &
           timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          adb shell settings put secure show_ime_with_hard_keyboard 1
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global package_verifier_user_consent -1
@@ -76,7 +81,7 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 -m pip install --quiet websocket-client
-          timeout 1200 python3 android/test/emulator.py out/shots out/one.apk 2>&1 | tee out/test.log
+          timeout 1200 python3 android/test/emulator.py out/shots out/one.apk out/next/version.json 2>&1 | tee out/test.log
 
       - name: Keep the screenshots
         if: always()

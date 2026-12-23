@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
@@ -37,7 +38,7 @@ import java.util.Set;
  * และติดตั้งเฉพาะไฟล์ที่ sha256 ตรง ชื่อแพ็กเกจเดียวกัน รุ่นใหม่กว่า และเซ็นด้วยกุญแจดอกเดียวกับแอปที่ใช้อยู่
  *
  * แจ้งกลับหน้าเว็บด้วย window.__srtcUpdate(type, data):
- * info | progress | permission | verify | confirm | cancelled | error | resume
+ * info | progress | permission | verify | closing | confirm | cancelled | error | resume
  */
 final class Updater {
 
@@ -50,8 +51,6 @@ final class Updater {
     private volatile JSONObject info;
     private volatile boolean busy;
     private volatile boolean stop;
-    /** ผู้ใช้เพิ่งไปเปิดสิทธิ์ติดตั้ง กลับมาแล้วให้หน้าเว็บทำต่อ */
-    private boolean asked;
     private BroadcastReceiver receiver;
 
     Updater(Activity app, Speaker.Js js) {
@@ -97,6 +96,11 @@ final class Updater {
                 if (!j.getString("sha256").matches("[0-9a-f]{64}") || j.getLong("versionCode") <= 0) throw new IOException("format");
                 info = j;
                 send("info", j.toString());
+                // Android บางรุ่นปิดแอปทันทีที่ผู้ใช้เปิดสิทธิ์ติดตั้ง: เปิดแอปกลับมาแล้วทำต่อให้เลย
+                if (wanted() && app.getPackageManager().canRequestPackageInstalls()) {
+                    want(false);
+                    send("resume", "yes");
+                }
             } catch (Exception e) {
                 send("error", "check");
             }
@@ -143,15 +147,30 @@ final class Updater {
 
     /** เปิดหน้าตั้งค่าให้สิทธิ์ติดตั้งของแอปนี้โดยตรง */
     void allow() {
-        asked = true;
+        want(true);
         app.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + app.getPackageName())));
     }
 
+    /** กลับเข้าแอป: ถ้าเพิ่งไปเปิดสิทธิ์มา บอกหน้าเว็บให้ทำต่อ (ถ้าแอปเพิ่งถูกเปิดใหม่ check() จะเป็นคนบอก) */
     void resume() {
-        if (asked) {
-            asked = false;
-            send("resume", app.getPackageManager().canRequestPackageInstalls() ? "yes" : "no");
-        }
+        if (info == null || !wanted()) return;
+        want(false);
+        send("resume", app.getPackageManager().canRequestPackageInstalls() ? "yes" : "no");
+    }
+
+    private SharedPreferences prefs() {
+        return app.getSharedPreferences("updater", Context.MODE_PRIVATE);
+    }
+
+    /** ผู้ใช้กดไปเปิดสิทธิ์เพื่ออัปเดต (จำไว้ 10 นาที) */
+    private boolean wanted() {
+        long t = System.currentTimeMillis() - prefs().getLong("asked", 0);
+        return t >= 0 && t < 10 * 60_000L;
+    }
+
+    private void want(boolean yes) {
+        if (yes) prefs().edit().putLong("asked", System.currentTimeMillis()).apply();
+        else prefs().edit().remove("asked").apply();
     }
 
     /* ---------- ดาวน์โหลด ---------- */
@@ -267,9 +286,11 @@ final class Updater {
         PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         p.setAppPackageName(app.getPackageName());
         p.setSize(f.length());
+        // Android 12 ขึ้นไป: แอปที่อัปเดตตัวเองติดตั้งได้เลยโดยไม่มีหน้าต่างถามซ้ำ (ผู้ใช้กดอัปเดตในแอปแล้ว)
+        boolean quiet = Build.VERSION.SDK_INT >= 31 && !app.getResources().getBoolean(R.bool.update_ask);
         if (Build.VERSION.SDK_INT >= 31) {
-            // ครั้งต่อ ๆ ไป (แอปนี้เป็นผู้ติดตั้งตัวเองแล้ว) Android จะอัปเดตให้โดยไม่ต้องกดยืนยันซ้ำ
-            p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+            p.setRequireUserAction(quiet ? PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED
+                    : PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
         }
         int id = pi.createSession(p);
         try (PackageInstaller.Session s = pi.openSession(id)) {
@@ -284,6 +305,11 @@ final class Updater {
                 throw new Cancelled();
             }
             listen();
+            if (quiet) {
+                // แอปจะถูกปิดทันทีที่ติดตั้ง บอกผู้ใช้ก่อนให้อ่านทัน จะได้ไม่นึกว่าแอปเด้ง
+                send("closing", "");
+                Thread.sleep(3200);
+            }
             Intent i = new Intent(action).setPackage(app.getPackageName());
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             s.commit(PendingIntent.getBroadcast(app, id, i, flags).getIntentSender());
