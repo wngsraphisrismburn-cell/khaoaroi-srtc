@@ -78,7 +78,8 @@ jobs:
           adb shell wm size 720x1600
           adb shell wm density 280
           adb shell getprop ro.build.version.release
-          sleep 20
+          # รอให้บริการของ Google ในเครื่องจำลองอัปเดตตัวเองให้เสร็จก่อน ไม่อย่างนั้นจะปิดแอปอื่นไปด้วย
+          sleep 150
 
       - name: Run the test
         run: |

@@ -45,11 +45,16 @@ class Page:
     def __init__(self):
         self.n = 0
         self.ws = None
+        self.keep = True
 
     def connect(self, tries=60):
         self.close()
-        for _ in range(tries):
+        for n in range(tries):
             pid = sh(f'pidof {PKG}').split()
+            if not pid and n == 3 and self.keep:
+                # เครื่องจำลองปิดแอปไปพร้อมบริการของ Google ที่กำลังอัปเดตตัวเอง
+                log('app was closed by the system, opening again')
+                sh(f'am start -W -n {ACT}')
             if pid:
                 adb('forward', 'tcp:9222', f'localabstract:webview_devtools_remote_{pid[0]}')
                 try:
@@ -297,6 +302,7 @@ def main():
     check('เปิดหน้าให้สิทธิ์ของ Android', 'settings' in sh('dumpsys activity activities | grep -i topResumedActivity').lower())
     sh(f'appops set {PKG} REQUEST_INSTALL_PACKAGES allow')
     sh('input keyevent 4')
+    p.keep = False
     watch(p, '12-ask', ('รอการยืนยัน', 'ไม่สำเร็จ'))
     time.sleep(2)
     shot('13-android-confirm')
@@ -321,6 +327,7 @@ def main():
     time.sleep(1)
     sh(f'am start -W -n {ACT}')
     check('เปิดแอปกลับมาหลังถูกปิด', p.connect())
+    p.keep = False
     seen = watch(p, '15-quiet', ('กำลังปิดแอป', 'ไม่สำเร็จ', 'รอการยืนยัน'), 60)
     check('ทำต่อเองหลังได้สิทธิ์ และบอกก่อนปิดแอป', any('กำลังปิดแอป' in x for x in seen), seen)
     p.close()
@@ -355,6 +362,7 @@ def watch(p, name, stop, sec=40):
 
 
 def landed(p, code, name):
+    p.keep = True
     for _ in range(60):
         if version() == code:
             break
