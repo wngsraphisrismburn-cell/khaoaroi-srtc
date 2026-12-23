@@ -39,11 +39,16 @@ jobs:
 
       - name: Build two debug versions and one unsigned release
         working-directory: android
+        env:
+          GITHUB_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           mkdir -p ../out
           export SRTC_UPDATE_FEED="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/version.json"
-          SRTC_UPDATE_ASK=1 SRTC_VERSION_CODE=9001 SRTC_VERSION_NAME=9.0.1 gradle --no-daemon assembleFoodDebug
+          # ใส่ [second] ในข้อความ commit = ทดสอบเฉพาะการติดตั้งเงียบ (Android 12 ขึ้นไป) ให้เร็วขึ้น
+          case "$GITHUB_COMMIT_MESSAGE" in *'[second]'*) ;; *) export SRTC_UPDATE_ASK=1 ;; esac
+          SRTC_VERSION_CODE=9001 SRTC_VERSION_NAME=9.0.1 gradle --no-daemon assembleFoodDebug
           cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/one.apk
+          unset SRTC_UPDATE_ASK
           SRTC_VERSION_CODE=9002 SRTC_VERSION_NAME=9.0.2 gradle --no-daemon assembleFoodDebug
           cp app/build/outputs/apk/food/debug/app-food-debug.apk ../out/two.apk
           SRTC_VERSION_CODE=9003 SRTC_VERSION_NAME=9.0.3 gradle --no-daemon assembleFoodDebug
@@ -92,6 +97,8 @@ jobs:
           sleep 150
 
       - name: Run the test
+        env:
+          ONLY: ${{ contains(github.event.head_commit.message, '[second]') && 'second' || '' }}
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           python3 -m pip install --quiet websocket-client

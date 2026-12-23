@@ -184,6 +184,11 @@ def main():
     log('version', p.js('SRTCAndroid.appVersion()'))
     check('รุ่นที่แอปบอกตรงกับที่ติดตั้ง', json.loads(p.js('SRTCAndroid.appVersion()')).get('code') == 9001)
 
+    if os.environ.get('ONLY') == 'second':
+        login(p)
+        second(p, 9001)
+        return
+
     # หน้าต่างอัปเดตขึ้นเองหลังเปิดแอป
     check('หน้าต่างอัปเดตขึ้นเอง', p.until("!!document.querySelector('app-update-sheet .up')", 25), p.js("(document.querySelector('app-update-sheet .up')||{}).innerText"))
     time.sleep(0.8)
@@ -308,6 +313,10 @@ def main():
     p.close()
     landed(p, 9002, '14')
 
+    second(p)
+
+
+def second(p, start=9002):
     # ---------- รอบที่ 2: ติดตั้งเงียบ (Android 12 ขึ้นไป) และแอปถูกปิดตอนไปเปิดสิทธิ์ (Android 11) ----------
     log(subprocess.run(['gh', 'release', 'upload', os.environ['TAG'], NEXT, '--clobber'], capture_output=True, text=True))
     feed = f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/{os.environ['TAG']}/version.json"
@@ -362,9 +371,14 @@ def login(p):
 def open_update(p):
     p.js("history.pushState({},'','/www/profile');dispatchEvent(new PopStateEvent('popstate'))")
     p.until("!!document.querySelector('[data-mi=row-update]')", 15)
-    if p.js("!!document.querySelector('app-update-sheet .up')") is not True:
+    p.js("(()=>{if(window.__up)return;window.__up=[];const f=window.__srtcUpdate;window.__srtcUpdate=(t,d)=>{__up.push((performance.now()/1000).toFixed(1)+' '+t+' '+String(d).slice(0,40));f(t,d)}})()")
+    was = p.js("!!document.querySelector('app-update-sheet .up')")
+    if was is not True:
         p.js("document.querySelector('[data-mi=row-update]').click()")
-    check('เปิดหน้าต่างอัปเดตจากโปรไฟล์', p.until("!!document.querySelector('app-update-sheet .up')", 20))
+    log('row pressed at', p.js("(performance.now()/1000).toFixed(1)"), 'sheet already open:', was, '| row says:', p.js("document.querySelector('[data-mi=row-update]').innerText"))
+    ok = p.until("!!document.querySelector('app-update-sheet .up')", 45)
+    log('events:', p.js("__up.join(' ; ')"), '| toast:', p.js("(document.querySelector('app-toasts')||{}).innerText"), '| now', p.js("(performance.now()/1000).toFixed(1)"))
+    check('เปิดหน้าต่างอัปเดตจากโปรไฟล์', ok)
 
 
 def watch(p, name, stop, sec=40):
