@@ -14,8 +14,8 @@ android {
         applicationId 'th.ac.srtc.khaoaroi'
         minSdk 26
         targetSdk 35
-        versionCode((System.getenv('SRTC_VERSION_CODE') ?: '11') as int)
-        versionName System.getenv('SRTC_VERSION_NAME') ?: '2.7.1'
+        versionCode((System.getenv('SRTC_VERSION_CODE') ?: '12') as int)
+        versionName System.getenv('SRTC_VERSION_NAME') ?: '2.7.2'
 
         // แหล่งอัปเดตในแอป: version.json ของรุ่นล่าสุดในหน้า Releases (SRTC_UPDATE_FEED ใช้ตอนทดสอบเท่านั้น)
         def releases = 'https://github.com/wngsraphisrismburn-cell/khaoaroi-srtc/releases/'
